@@ -1,17 +1,20 @@
+# Built artifacts and Gradle
+.gradle/
+/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE files
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+.idea/
+
+# Local configuration
 local.properties
-/campus-alert-130dc-firebase-adminsdk-fbsvc-e8ef4fd101.json
+
+# OS files
+.DS_Store
+
+# 🚨 PRIVATE SECURITY KEYS (Do not commit)
+*-firebase-adminsdk-*.json
 app/src/google-services.json
