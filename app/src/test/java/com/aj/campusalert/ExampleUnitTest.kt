@@ -1,5 +1,6 @@
 package com.aj.campusalert
 
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 import org.junit.Assert.*
@@ -13,5 +14,17 @@ class ExampleUnitTest {
     @Test
     fun addition_isCorrect() {
         assertEquals(4, 2 + 2)
+    }
+
+    @Test
+    fun `triggerStatus returns true on success`() {
+        runTest {
+            val fakeRepo = FakeLockdownRepo().apply { triggerStatusResult = true }
+            val viewModel = LockdownViewModel(fakeRepo)
+
+            val result = viewModel.triggerStatus("school123", lockdown = false)
+
+            assertTrue(result)
+        }
     }
 }
