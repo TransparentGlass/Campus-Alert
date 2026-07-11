@@ -27,6 +27,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,9 +69,9 @@ class MainActivity : ComponentActivity() {
             CampusAlertTheme {
 
                 Scaffold(modifier = Modifier.fillMaxSize(), ) { innerPadding ->
+                    var isLoggedIn by remember { mutableStateOf(false) }
 
 
-                var isLoggedIn by remember { mutableStateOf(false) }
 
                     if (isLoggedIn){
                         Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.BottomCenter){
@@ -79,6 +80,9 @@ class MainActivity : ComponentActivity() {
                     } else {
                         LoginScreen(onLoginSuccess = {isLoggedIn = true})
                     }
+
+
+                    LockdownScreen(LockdownViewModel(LockdownRepository(this)))
 
                 }
 
@@ -132,15 +136,13 @@ fun ButtonTest(modifier: Modifier = Modifier) {
                                             val elapsed = System.currentTimeMillis() - startTime
 
                                             holdProgress = (elapsed.toFloat() / holdDurationMs).coerceIn(0f, 1f)
-                                            println("Hold progress $holdProgress")
-                                            if (elapsed >= holdDurationMs) {
-                                                println("holding button")
 
-                                                triggerState = TriggerState.Sending
+                                            if (elapsed >= holdDurationMs) {
                                                 val success = triggerLockdown("test123")
                                                 triggerState = if (success) {
                                                     println("Sent")
                                                     TriggerState.Sent
+
                                                 } else {
                                                     TriggerState.Failed
                                                 }
@@ -232,30 +234,27 @@ fun LoginScreen(onLoginSuccess: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
+//TODO: refactor this code to the standard architecture (with viewmodel and loginRepository)
 
-suspend fun triggerLockdown(schoolID: String): Boolean{
-    return withContext(Dispatchers.IO){
-        try {
-            val token = FirebaseAuth.getInstance().currentUser?.getIdToken(false)?.await()
-                ?: return@withContext false
+//TODO: Stop Lockdown function
+suspend fun AllClear(){
 
-            val idToken= token.token ?: return@withContext false
+}
 
-            val client = OkHttpClient()
-            val json = """{"schoolID":"$schoolID"}"""
-            val body = json.toRequestBody("application/json".toMediaType())
+@Composable
+fun LockdownScreen(viewModel: LockdownViewModel){
+    val isLockdown by viewModel.isLockdownActive.collectAsState()
 
-            val request = Request.Builder()
-                .url("https://campus-alert-worker.campus-alert-worker.workers.dev/")
-                .addHeader("Authorization", "Bearer $idToken")
-                .post(body)
-                .build()
-
-            client.newCall(request).execute().use{response -> response.isSuccessful}
-
-        } catch (e: Exception){
-            println("Network error: ${e.message}")
-            false
+    Box(modifier = Modifier.fillMaxSize().padding(8.dp)) {
+        if (isLockdown) {
+            Text("⚠️ SYSTEM IS UNDER LOCKDOWN")
+        } else {
+            Text("✅ System clear")
         }
     }
 }
+
+
+
+
+//TODO: REFACTOR everything in their right places for less technical debt
