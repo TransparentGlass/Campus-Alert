@@ -1,7 +1,7 @@
 package com.aj.campusalert.data
 
 import android.util.Log
-import com.aj.campusalert.LockdownRepository
+import com.aj.campusalert.LockdownRepositoryImpl
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import kotlinx.coroutines.CoroutineScope
@@ -27,7 +27,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         }
 
         // Initialize repository safely
-        val repository = LockdownRepository(applicationContext)
+        val repository = LockdownRepositoryImpl(applicationContext)
 
         // Match your business logic conditions cleanly
         when (val type = message["type"]) {
