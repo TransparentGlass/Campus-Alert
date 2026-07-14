@@ -1,4 +1,4 @@
-package com.aj.campusalert.data
+package com.aj.campusalert.services
 
 import android.util.Log
 import com.aj.campusalert.LockdownRepositoryImpl

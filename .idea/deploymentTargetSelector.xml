@@ -13,10 +13,6 @@
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="ButtonTest">
-        <option name="selectionMode" value="DROPDOWN" />
-        <DialogSelection />
-      </SelectionState>
       <SelectionState runConfigName="PanicButtonScreen">
         <option name="selectionMode" value="DROPDOWN" />
         <DropdownSelection timestamp="2026-07-06T07:14:26.402167300Z">

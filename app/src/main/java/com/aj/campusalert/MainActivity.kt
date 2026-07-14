@@ -1,9 +1,13 @@
 package com.aj.campusalert
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -36,6 +41,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aj.campusalert.ui.theme.CampusAlertTheme
 import com.google.firebase.auth.FirebaseAuth
@@ -51,9 +59,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        checkAndRequestNotificationPerms()
+
         setContent {
             CampusAlertTheme {
-
                 Scaffold(modifier = Modifier.fillMaxSize(), ) { innerPadding ->
                     val viewModel: LockdownViewModel = viewModel(factory = LockdownViewModelFactory(
                         LockdownRepositoryImpl(LocalContext.current)))
@@ -61,11 +71,13 @@ class MainActivity : ComponentActivity() {
                     val lockdownState by viewModel.isLockdownActive.collectAsState()
 
                     if (isLoggedIn) {
+
                         if (lockdownState) {
                             Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.BottomCenter) {
                                 LockdownScreen(modifier = Modifier.padding(20.dp))
                             }
                         } else {
+
                             Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.BottomCenter) {
                                 PanicButtonScreen(modifier = Modifier.padding(bottom = 20.dp))
                             }
@@ -73,28 +85,51 @@ class MainActivity : ComponentActivity() {
                     } else {
                         LoginScreen(onLoginSuccess = { isLoggedIn = true })
                     }
-
-
-
-
                 }
-
             }
         }
-
-        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-            if (!task.isSuccessful) {
-                Log.w("FCM_TOKEN", "Fetching FCM registration token failed", task.exception)
-                return@addOnCompleteListener
-            }
-            // Get new FCM registration token
-            val token = task.result
-            Log.d("FCM_TOKEN", "My FCM Token: $token")
-        }
-
 
     }
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        isGranted: Boolean ->
+        if (!isGranted){
+            Log.w("Permissions", "Notification permission denied")
+        }
+    }
+
+    private fun checkAndRequestNotificationPerms(){
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+
+        when{
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED -> {}
+
+            ActivityCompat.shouldShowRequestPermissionRationale(
+                this, Manifest.permission.POST_NOTIFICATIONS
+            ) -> {
+                //TODO: Show rationale UI
+                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+
+            !ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS).let {
+                it == PackageManager.PERMISSION_GRANTED
+            } -> {
+                // Ambiguous case: could be "never asked" OR "permanently denied" —
+                // Android gives you no direct boolean for "permanently denied" specifically.
+                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                // If .launch() returns false instantly with no dialog shown, that's your
+                // signal it was permanently denied — show a UI prompting openAppNotificationSettings()
+            }
+        }
+    }
 }
+
+
 
 sealed class TriggerState {
     object Idle : TriggerState()
@@ -175,12 +210,29 @@ fun LoginScreen(onLoginSuccess: () -> Unit, modifier: Modifier = Modifier) {
     var password by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isLoggingIn by remember { mutableStateOf(false) }
+    var fcmToken by remember { mutableStateOf("Loading...") }
+
+    LaunchedEffect(Unit) {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                fcmToken = task.result
+            } else {
+                fcmToken = "Failed to get token"
+            }
+        }
+    }
 
     Column(
         modifier = modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp, alignment = Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Text(
+            text = "Copy and Send the token to me $fcmToken",
+            modifier = Modifier.padding(16.dp),
+            fontSize = 10.sp
+        )
+
         TextField(
             value = email,
             onValueChange = { email = it },
@@ -222,6 +274,8 @@ fun LoginScreen(onLoginSuccess: () -> Unit, modifier: Modifier = Modifier) {
                             Log.w("Auth", "Login failed", task.exception)
                         }
                     }
+
+
             }
         ) {
             Text(if (isLoggingIn) "Logging in..." else "Log In")
@@ -230,11 +284,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 //TODO: refactor this code to the standard architecture (with viewmodel and loginRepository)
-
-//TODO: Stop Lockdown function
-suspend fun AllClear(){
-
-}
 
 @Composable
 fun LockdownScreen(modifier: Modifier = Modifier){
@@ -254,6 +303,7 @@ fun LockdownScreen(modifier: Modifier = Modifier){
     }
 }
 //TODO: School Id is initialized in login
+//TODO: Admin dashboard
 
 @Composable
 fun DeactivateLockdown(viewModel: LockdownViewModel, schoolID: String){
@@ -273,6 +323,3 @@ fun DeactivateLockdown(viewModel: LockdownViewModel, schoolID: String){
     }
 }
 
-
-
-//TODO: REFACTOR everything in their right places for less technical debt
