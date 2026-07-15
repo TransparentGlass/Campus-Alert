@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: CI/CD Setup Guide
+    url: https://github.com/TransparentGlass/Campus-Alert/blob/main/docs/ci-cd-setup.md
+    about: Refer to the CI/CD documentation for build, test, and release pipeline questions.
+  - name: Project Discussions
+    url: https://github.com/TransparentGlass/Campus-Alert/discussions
+    about: Please ask and answer questions about the project in GitHub Discussions.

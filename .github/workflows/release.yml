@@ -1,0 +1,121 @@
+# =============================================================================
+# Release — Campus Alert
+# Runs only when a version tag (e.g. v1.0, v2.1) is pushed. Produces
+# signed release APKs/AABs and uploads all build artifacts.
+# =============================================================================
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    name: Build & Sign Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Create google-services.json from secret
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo "$GOOGLE_SERVICES_JSON" | base64 -di > app/google-services.json
+          else
+            echo "::error::GOOGLE_SERVICES_JSON secret is not set — build will fail without Firebase config."
+            exit 1
+          fi
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      # ---------------------------------------------------------------
+      # Full verification before release
+      # ---------------------------------------------------------------
+      - name: Run lint (Android + Ktlint + Detekt)
+        run: ./gradlew ktlintCheck detekt lint
+
+      - name: Run unit tests
+        run: ./gradlew test
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug
+
+      # ---------------------------------------------------------------
+      # Release build with optional signing
+      # ---------------------------------------------------------------
+      - name: Build signed release APK & AAB
+        env:
+          KEYSTORE_FILE: ${{ secrets.KEYSTORE_FILE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_FILE" ]; then
+            echo "$KEYSTORE_FILE" | base64 -di > keystore.jks
+            ./gradlew assembleRelease \
+              -Pandroid.injected.signing.store.file=keystore.jks \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          else
+            echo "::warning::KEYSTORE_FILE secret not set — building unsigned release APK."
+            ./gradlew assembleRelease
+          fi
+
+      # ---------------------------------------------------------------
+      # Upload all release artifacts
+      # ---------------------------------------------------------------
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - name: Upload signed release APK
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: app-release-${{ github.ref_name }}
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 90
+
+      - name: Upload release AAB
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: app-release-aab-${{ github.ref_name }}
+          path: app/build/outputs/bundle/release/*.aab
+          retention-days: 90
+
+      - name: Upload lint report
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-*.html
+          retention-days: 14
+
+      - name: Upload test reports
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: test-reports
+          path: app/build/reports/tests/**/*
+          retention-days: 14

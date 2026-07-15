@@ -1,11 +1,10 @@
 package com.aj.campusalert
 
-import com.aj.campusalert.data.FCMImpl
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
-
-import org.junit.Assert.*
 
 /**
  * Example local unit test, which will execute on the development machine (host).
@@ -32,11 +31,9 @@ class ExampleUnitTest {
 
     @Test
     fun `FCM gets the token`() {
-        runBlocking{
+        runBlocking {
             val result = FakeFCMRepo().sendToken()
             assertTrue(result)
         }
-
-
     }
 }

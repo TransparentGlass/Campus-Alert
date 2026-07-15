@@ -1,0 +1,145 @@
+# =============================================================================
+# Detekt Configuration Overrides — Campus Alert
+# This file only specifies rules that differ from the Detekt 1.23.8 defaults.
+# The `buildUponDefaultConfig = true` flag in build.gradle.kts means Detekt
+# will merge this with its built-in defaults automatically.
+# See: https://detekt.dev/docs/gettingstarted/configurations
+# =============================================================================
+
+build:
+  maxIssues: 0
+
+comments:
+  CommentOverPrivateFunction:
+    active: false
+  CommentOverPrivateProperty:
+    active: false
+  OutdatedDocumentation:
+    active: false
+  UndocumentedPublicClass:
+    active: false
+  UndocumentedPublicFunction:
+    active: false
+  UndocumentedPublicProperty:
+    active: false
+
+complexity:
+  ComplexCondition:
+    threshold: 4
+  ComplexInterface:
+    active: true
+    includeStaticDeclarations: false
+    includePrivateDeclarations: false
+    threshold: 15
+  LongParameterList:
+    functionThreshold: 8
+    constructorThreshold: 10
+  MethodOverloading:
+    active: true
+    threshold: 6
+  NestedBlockDepth:
+    threshold: 5
+  StringLiteralDuplication:
+    active: true
+    threshold: 3
+    excludeStringsWithLessThan5Characters: true
+
+coroutines:
+  SuspendFunSwallowedCancellation:
+    active: true
+  SleepInsteadOfDelay:
+    active: true
+
+empty-blocks:
+  EmptyFunctionBlock:
+    ignoreOverridden: true
+  EmptyIfBlock:
+    active: false
+  EmptyWhenBlock:
+    active: false
+
+exceptions:
+  NotImplementedDeclaration:
+    active: false
+
+naming:
+  BooleanPropertyNaming:
+    active: true
+    allowedPattern: '^(is|has|are|can|should|will|did|was|have|with|enable|show|allow|supports|use|keep|migrate)[A-Z][a-zA-Z0-9]*$'
+  ForbiddenClassName:
+    active: false
+  FunctionMaxLength:
+    active: true
+    maximumFunctionNameLength: 60
+  FunctionMinLength:
+    active: true
+    minimumFunctionNameLength: 2
+  InvalidPackageDeclaration:
+    rootPackage: 'com.aj.campusalert'
+  LambdaParameterNaming:
+    active: true
+    parameterPattern: '[a-z][A-Za-z0-9]*|_'
+  VariableMaxLength:
+    active: true
+    maximumVariableNameLength: 40
+  VariableMinLength:
+    active: true
+    minimumVariableNameLength: 1
+
+performance:
+  UnnecessaryTemporaryInstantiation:
+    active: true
+
+potential-bugs:
+  CastToNullableType:
+    active: true
+  Deprecation:
+    active: true
+  DontDowncastCollectionTypes:
+    active: true
+  ElseCaseInsteadOfExhaustiveWhen:
+    active: false
+  ExitOutsideMain:
+    active: true
+  HasPlatformType:
+    active: false
+  LateinitUsage:
+    active: false
+  MissingPackageDeclaration:
+    active: true
+  UnconditionalJumpStatementInLoop:
+    active: true
+
+style:
+  DataClassShouldBeImmutable:
+    active: true
+  EqualsOnSignatureLine:
+    active: true
+  ForbiddenComment:
+    comments:
+      - reason: 'Forbidden FIXME marker in comment, please fix the problem.'
+        value: 'FIXME:'
+      - reason: 'Forbidden STOPSHIP marker in comment, please address the problem before shipping the code.'
+        value: 'STOPSHIP:'
+      - reason: 'Forbidden HACK marker in comment, please use a proper tracking system.'
+        value: 'HACK:'
+      - reason: 'Forbidden XXX marker in comment, please use a proper tracking system.'
+        value: 'XXX:'
+  MaxLineLength:
+    maxLineLength: 140
+  NewLineAtEndOfFile:
+    active: true
+  NoTabs:
+    active: true
+  RedundantVisibilityModifierRule:
+    active: true
+  TrimMultilineRawString:
+    active: true
+  UnusedImports:
+    active: true
+  WildcardImport:
+    active: true
+    excludeImports:
+      - 'java.util.*'
+      - 'org.junit.jupiter.api.*'
+      - 'io.mockk.*'
