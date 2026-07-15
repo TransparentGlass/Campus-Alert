@@ -8,10 +8,12 @@ import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import okhttp3.internal.concurrent.Task
+import kotlin.coroutines.resume
 
 class FirebaseRepositoryImpl : FirebaseRepo {
     override suspend fun addUserToDB(
@@ -22,13 +24,14 @@ class FirebaseRepositoryImpl : FirebaseRepo {
         phoneNumber: String
     ) {
         val firestore = FirebaseFirestore.getInstance()
-
+        val fcmToken = getFcmToken()
         val result = firestore.collection("users").document(uid).set(
             mapOf(
                 "role" to role,
                 "schoolID" to schoolID,
                 "phoneNumber" to phoneNumber,
                 "email" to email,
+                "fcmToken" to fcmToken,
                 "createdAt" to FieldValue.serverTimestamp()
             )
         ).await()
@@ -50,6 +53,18 @@ class FirebaseRepositoryImpl : FirebaseRepo {
             .await()
 
         return authResult
+    }
+
+    override suspend fun getFcmToken(): String?{
+        val result = FirebaseMessaging.getInstance().token.await()
+        return result
+    }
+
+    override suspend fun updateFcmToken(uid: String, fcmToken: String?) {
+        val firestore = FirebaseFirestore.getInstance()
+        firestore.collection("users").document(uid).update(
+            mapOf("fcmToken" to fcmToken)
+        ).await()
     }
 }
 

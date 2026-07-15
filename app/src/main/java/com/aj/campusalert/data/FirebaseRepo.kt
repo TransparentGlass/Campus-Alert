@@ -9,5 +9,8 @@ interface FirebaseRepo {
     // Worker side - parameters: UID from user, FCM Token. If lockdown, worker gathers the users from schoolID from database getRecipients()
     suspend fun addUserToDB(email: String, uid: String, role:String, schoolID: String, phoneNumber: String);
     suspend fun login(email: String, password: String): AuthResult;
-    suspend fun createUser(email: String, password: String): AuthResult
+    suspend fun createUser(email: String, password: String): AuthResult;
+    suspend fun getFcmToken(): String?
+    suspend fun updateFcmToken(uid: String, fcmToken: String?)
+
 }

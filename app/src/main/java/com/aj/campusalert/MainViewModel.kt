@@ -1,6 +1,7 @@
 package com.aj.campusalert
 
 import android.R
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -14,6 +15,7 @@ import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -109,10 +111,25 @@ class LoginViewModel(private val repository: FirebaseRepo): ViewModel(){
             try {
                 repository.login(email, password)
                 _isLoggedIn.value = FirebaseAuth.getInstance().currentUser
+
+
+                //If ever fcm token is faulty, continue to log in since it isn't important to trigger the lockdown.
+                var fcmToken:String? = null
+                try {
+                    fcmToken = repository.getFcmToken()
+                } catch (e: Exception){
+                    Log.w("FCM Token Error","FCM is faulty. Continuing Log In...")
+                }
+
+                val uid = isLoggedIn.value?.uid ?: throw IllegalStateException("User Log in succeeded but UID was null")
+                repository.updateFcmToken(uid, fcmToken)
+
             }catch (e: Exception){
                 _errorMessage.value = when (e){
                     is FirebaseAuthInvalidCredentialsException -> "Invalid email or password format"
                     is FirebaseAuthInvalidUserException -> "No account found with that email"
+                    is IllegalStateException -> "User Log in succeeded but UID was null"
+                    is FirebaseFirestoreException -> "Database Error: ${e.message}"
                     else -> "Login failed — check your connection and try again"
 
                 }
