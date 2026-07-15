@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.aj.campusalert.data.FirebaseRepositoryImpl
 import com.aj.campusalert.ui.theme.CampusAlertTheme
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
@@ -59,7 +60,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
+        FirebaseAuth.getInstance().signOut()
         checkAndRequestNotificationPerms()
 
         setContent {
@@ -205,32 +206,36 @@ fun PanicButtonScreen(modifier: Modifier = Modifier) {
 
 @Composable
 fun LoginScreen(onLoginSuccess: () -> Unit, modifier: Modifier = Modifier) {
+    val viewModel: LoginViewModel = viewModel<LoginViewModel>(
+        factory = LoginViewModelFactory(FirebaseRepositoryImpl())
+    )
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var isLoggingIn by remember { mutableStateOf(false) }
+    val errorMessage by viewModel.errorMessage.collectAsState()
+    val isLoggingIn by viewModel.isLoggingIn.collectAsState()
+    val isLoggedIn by viewModel.isLoggedIn.collectAsState()
     var fcmToken by remember { mutableStateOf("Loading...") }
 
-    LaunchedEffect(Unit) {
-        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-            if (task.isSuccessful) {
-                fcmToken = task.result
-            } else {
-                fcmToken = "Failed to get token"
-            }
-        }
-    }
+//    LaunchedEffect(Unit) {
+//        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+//            if (task.isSuccessful) {
+//                fcmToken = task.result
+//            } else {
+//                fcmToken = "Failed to get token"
+//            }
+//        }
+//    }
 
     Column(
         modifier = modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp, alignment = Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "Copy and Send the token to me $fcmToken",
-            modifier = Modifier.padding(16.dp),
-            fontSize = 10.sp
-        )
+//        Text(
+//            text = "Copy and Send the token to me $fcmToken",
+//            modifier = Modifier.padding(16.dp),
+//            fontSize = 10.sp
+//        )
 
         TextField(
             value = email,
@@ -249,35 +254,16 @@ fun LoginScreen(onLoginSuccess: () -> Unit, modifier: Modifier = Modifier) {
 
         Button(
             onClick = {
-                if (email.isEmpty() || password.isEmpty()) {
-                    errorMessage = "Please enter both email and password"
-                    return@Button
-                }
-
-                errorMessage = null
-                isLoggingIn = true
-
-                FirebaseAuth.getInstance()
-                    .signInWithEmailAndPassword(email, password)
-                    .addOnCompleteListener { task ->
-                        isLoggingIn = false
-                        if (task.isSuccessful) {
-                            Log.d("Auth", "Login successful: ${task.result.user?.uid}")
-                            onLoginSuccess()
-                        } else {
-                            errorMessage = when (task.exception) {
-                                is FirebaseAuthInvalidCredentialsException -> "Invalid email or password format"
-                                is FirebaseAuthInvalidUserException -> "No account found with that email"
-                                else -> "Login failed — check your connection and try again"
-                            }
-                            Log.w("Auth", "Login failed", task.exception)
-                        }
-                    }
-
-
+                viewModel.onLoginClicked(email, password)
             }
         ) {
             Text(if (isLoggingIn) "Logging in..." else "Log In")
+        }
+
+        LaunchedEffect(isLoggedIn != null) {
+            if (isLoggedIn != null) {
+                onLoginSuccess()
+            }
         }
     }
 }
