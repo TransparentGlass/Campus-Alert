@@ -15,12 +15,14 @@ private val Context.loginDataStore by preferencesDataStore(name = "login_prefs")
 
 class LoginRepositoryImpl(
     private val context: Context,
-    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
 ) : LoginRepository {
-
     private val rememberMeKey = booleanPreferencesKey("remember_me")
 
-    override suspend fun signIn(email: String, password: String): Result<String> {
+    override suspend fun signIn(
+        email: String,
+        password: String,
+    ): Result<String> {
         return try {
             val result = auth.signInWithEmailAndPassword(email, password).await()
             val uid = result.user?.uid ?: return Result.failure(Exception("Login failed - no UID"))
@@ -34,7 +36,10 @@ class LoginRepositoryImpl(
         }
     }
 
-    override suspend fun signUp(email: String, password: String): Result<String> {
+    override suspend fun signUp(
+        email: String,
+        password: String,
+    ): Result<String> {
         return try {
             val result = auth.createUserWithEmailAndPassword(email, password).await()
             val uid = result.user?.uid ?: return Result.failure(Exception("Sign up failed - no UID"))
@@ -48,14 +53,13 @@ class LoginRepositoryImpl(
         }
     }
 
-    override suspend fun forgotPassword(email: String): Result<Unit> {
-        return try {
+    override suspend fun forgotPassword(email: String): Result<Unit> =
+        try {
             auth.sendPasswordResetEmail(email).await()
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(Exception("Failed to send password reset email"))
         }
-    }
 
     override suspend fun setRememberMe(enabled: Boolean) {
         context.loginDataStore.edit { prefs ->
@@ -63,7 +67,5 @@ class LoginRepositoryImpl(
         }
     }
 
-    override suspend fun getRememberMe(): Boolean {
-        return context.loginDataStore.data.first()[rememberMeKey] ?: false
-    }
+    override suspend fun getRememberMe(): Boolean = context.loginDataStore.data.first()[rememberMeKey] ?: false
 }

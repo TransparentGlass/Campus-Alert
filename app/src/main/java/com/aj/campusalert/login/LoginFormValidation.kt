@@ -1,7 +1,6 @@
 package com.aj.campusalert.login
 
 object LoginFormValidation {
-
     fun validateEmail(email: String): String? {
         val trimmed = email.trim()
         if (trimmed.isEmpty()) return "Please enter a valid email address"
@@ -15,8 +14,17 @@ object LoginFormValidation {
         return null
     }
 
-    fun validatePassword(password: String, isSignUp: Boolean): String? {
-        if (password.isEmpty()) return if (isSignUp) "Must be 8+ chars with uppercase & number" else "Password must be at least 6 characters"
+    fun validatePassword(
+        password: String,
+        isSignUp: Boolean,
+    ): String? {
+        if (password.isEmpty()) {
+            return if (isSignUp) {
+                "Must be 8+ chars with uppercase & number"
+            } else {
+                "Password must be at least 6 characters"
+            }
+        }
         if (!isSignUp) {
             if (password.length < 6) return "Password must be at least 6 characters"
         } else {
@@ -27,7 +35,10 @@ object LoginFormValidation {
         return null
     }
 
-    fun validateConfirmPassword(password: String, confirmPassword: String): String? {
+    fun validateConfirmPassword(
+        password: String,
+        confirmPassword: String,
+    ): String? {
         if (confirmPassword.isEmpty()) return "Passwords do not match"
         if (password != confirmPassword) return "Passwords do not match"
         return null
