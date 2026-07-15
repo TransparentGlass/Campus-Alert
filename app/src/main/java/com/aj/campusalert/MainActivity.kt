@@ -25,7 +25,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -50,7 +50,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,23 +59,27 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             CampusAlertTheme {
-                Scaffold(modifier = Modifier.fillMaxSize(), ) { innerPadding ->
-                    val lockdownVM: LockdownViewModel = viewModel(factory = LockdownViewModelFactory(
-                        LockdownRepositoryImpl(LocalContext.current)))
-                    val loginVM: com.aj.campusalert.login.LoginViewModel = viewModel(
-                        factory = LoginViewModelFactory(LoginRepositoryImpl(LocalContext.current))
-                    )
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    val lockdownVM: LockdownViewModel =
+                        viewModel(
+                            factory =
+                                LockdownViewModelFactory(
+                                    LockdownRepositoryImpl(LocalContext.current),
+                                ),
+                        )
+                    val loginVM: com.aj.campusalert.login.LoginViewModel =
+                        viewModel(
+                            factory = LoginViewModelFactory(LoginRepositoryImpl(LocalContext.current)),
+                        )
                     var isLoggedIn by remember { mutableStateOf(false) }
                     val lockdownState by lockdownVM.isLockdownActive.collectAsState()
 
                     if (isLoggedIn) {
-
                         if (lockdownState) {
                             Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.BottomCenter) {
                                 LockdownScreen(modifier = Modifier.padding(20.dp))
                             }
                         } else {
-
                             Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.BottomCenter) {
                                 PanicButtonScreen(modifier = Modifier.padding(bottom = 20.dp))
                             }
@@ -84,37 +87,37 @@ class MainActivity : ComponentActivity() {
                     } else {
                         LoginScreen(
                             viewModel = loginVM,
-                            onLoginSuccess = { isLoggedIn = true }
+                            onLoginSuccess = { isLoggedIn = true },
                         )
                     }
                 }
             }
         }
-
     }
 
-    private val requestPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) {
-        isGranted: Boolean ->
-        if (!isGranted){
-            Log.w("Permissions", "Notification permission denied")
+    private val requestPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission(),
+        ) { isGranted: Boolean ->
+            if (!isGranted) {
+                Log.w("Permissions", "Notification permission denied")
+            }
         }
-    }
 
-    private fun checkAndRequestNotificationPerms(){
+    private fun checkAndRequestNotificationPerms() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
 
-        when{
+        when {
             ContextCompat.checkSelfPermission(
                 this,
-                Manifest.permission.POST_NOTIFICATIONS
+                Manifest.permission.POST_NOTIFICATIONS,
             ) == PackageManager.PERMISSION_GRANTED -> {}
 
             ActivityCompat.shouldShowRequestPermissionRationale(
-                this, Manifest.permission.POST_NOTIFICATIONS
+                this,
+                Manifest.permission.POST_NOTIFICATIONS,
             ) -> {
-                //TODO: Show rationale UI
+                // TODO: Show rationale UI
                 requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
 
@@ -131,12 +134,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-
-
 sealed class TriggerState {
     object Idle : TriggerState()
+
     object Sending : TriggerState()
+
     object Sent : TriggerState()
+
     object Failed : TriggerState()
 }
 
@@ -146,52 +150,58 @@ fun PanicButtonScreen(modifier: Modifier = Modifier) {
     var holdProgress by remember { mutableFloatStateOf(0f) }
     var triggerState by remember { mutableStateOf<TriggerState>(TriggerState.Idle) }
     val holdDurationMs = 1400
-    val viewModel: LockdownViewModel = viewModel(factory = LockdownViewModelFactory(
-        LockdownRepositoryImpl(LocalContext.current)))
-
+    val viewModel: LockdownViewModel =
+        viewModel(
+            factory =
+                LockdownViewModelFactory(
+                    LockdownRepositoryImpl(LocalContext.current),
+                ),
+        )
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(contentAlignment = Alignment.Center) {
             CircularProgressIndicator(progress = { holdProgress }, modifier = Modifier.size(190.dp), trackColor = Color.Black)
             Box(
-                modifier = Modifier
-                    .size(180.dp)
-                    .clip(CircleShape)
-                    .background(Color.Red)
-                    .pointerInput(Unit) {
-                        detectTapGestures(
-                            onPress = {
-                                val startTime = System.currentTimeMillis()
-                                coroutineScope {
-                                    val progressJob = launch {
-                                        while (true) {
-                                            val elapsed = System.currentTimeMillis() - startTime
+                modifier =
+                    Modifier
+                        .size(180.dp)
+                        .clip(CircleShape)
+                        .background(Color.Red)
+                        .pointerInput(Unit) {
+                            detectTapGestures(
+                                onPress = {
+                                    val startTime = System.currentTimeMillis()
+                                    coroutineScope {
+                                        val progressJob =
+                                            launch {
+                                                while (true) {
+                                                    val elapsed = System.currentTimeMillis() - startTime
 
-                                            holdProgress = (elapsed.toFloat() / holdDurationMs).coerceIn(0f, 1f)
+                                                    holdProgress = (elapsed.toFloat() / holdDurationMs).coerceIn(0f, 1f)
 
-                                            if (elapsed >= holdDurationMs) {
-                                                val success = viewModel.triggerStatus("School 123", true)
-                                                triggerState = if (success) {
-                                                    println("Sent")
-                                                    TriggerState.Sent
-
-                                                } else {
-                                                    TriggerState.Failed
+                                                    if (elapsed >= holdDurationMs) {
+                                                        val success = viewModel.triggerStatus("School 123", true)
+                                                        triggerState =
+                                                            if (success) {
+                                                                println("Sent")
+                                                                TriggerState.Sent
+                                                            } else {
+                                                                TriggerState.Failed
+                                                            }
+                                                        break
+                                                    }
+                                                    delay(16L)
                                                 }
-                                                break
                                             }
-                                            delay(16L)
+                                        tryAwaitRelease()
+                                        progressJob.cancel()
+                                        if (holdProgress < 1f) {
+                                            holdProgress = 0f
                                         }
                                     }
-                                    tryAwaitRelease()
-                                    progressJob.cancel()
-                                    if (holdProgress < 1f) {
-                                        holdProgress = 0f
-                                    }
-                                }
-                            }
-                        )
-                    }
+                                },
+                            )
+                        },
             )
         }
 
@@ -199,7 +209,9 @@ fun PanicButtonScreen(modifier: Modifier = Modifier) {
 
         when (triggerState) {
             is TriggerState.Sending -> Text("Sending alert...")
-            is TriggerState.Sent -> {Text("Alert sent successfully")}
+            is TriggerState.Sent -> {
+                Text("Alert sent successfully")
+            }
             is TriggerState.Failed -> Text("Failed to send — check connection")
             is TriggerState.Idle -> Text("")
         }
@@ -210,14 +222,21 @@ fun PanicButtonScreen(modifier: Modifier = Modifier) {
 // See: com.aj.campusalert.login.LoginScreen, LoginViewModel, LoginRepository
 
 @Composable
-fun LockdownScreen(modifier: Modifier = Modifier){
-    val viewModel: LockdownViewModel = viewModel(factory = LockdownViewModelFactory(
-        LockdownRepositoryImpl(LocalContext.current)))
+fun LockdownScreen(modifier: Modifier = Modifier) {
+    val viewModel: LockdownViewModel =
+        viewModel(
+            factory =
+                LockdownViewModelFactory(
+                    LockdownRepositoryImpl(LocalContext.current),
+                ),
+        )
     val isLockdown by viewModel.isLockdownActive.collectAsState()
 
-    Column(modifier = Modifier.fillMaxSize().padding(8.dp),
+    Column(
+        modifier = Modifier.fillMaxSize().padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp, alignment = Alignment.CenterVertically)) {
+        verticalArrangement = Arrangement.spacedBy(8.dp, alignment = Alignment.CenterVertically),
+    ) {
         if (isLockdown) {
             Text("⚠️ SYSTEM IS UNDER LOCKDOWN")
         } else {
@@ -226,24 +245,24 @@ fun LockdownScreen(modifier: Modifier = Modifier){
         DeactivateLockdown(viewModel, "School 123")
     }
 }
-//TODO: School Id is initialized in login
-//TODO: Admin dashboard
+// TODO: School Id is initialized in login
+// TODO: Admin dashboard
 
 @Composable
-fun DeactivateLockdown(viewModel: LockdownViewModel, schoolID: String){
+fun DeactivateLockdown(
+    viewModel: LockdownViewModel,
+    schoolID: String,
+) {
     val scope = rememberCoroutineScope()
-    var isSending by remember {mutableStateOf(false)}
+    var isSending by remember { mutableStateOf(false) }
 
     Button(onClick = {
         scope.launch {
             isSending = true
             viewModel.triggerStatus(schoolID, false)
             isSending = false
-
         }
     }, enabled = !isSending) {
-
         Text(if (isSending) "Sending" else "Deactivate Lockdown")
     }
 }
-

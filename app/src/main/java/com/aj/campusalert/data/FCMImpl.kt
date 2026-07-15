@@ -5,19 +5,17 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.Dispatchers
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import kotlin.coroutines.resume
 
-
-//TODO: To be developed. On hiatus
+// TODO: To be developed. On hiatus
 class FCMImpl {
-
     suspend fun sendToken() {
         val token = getFcmToken() ?: return
 
@@ -26,10 +24,12 @@ class FCMImpl {
                 val client = OkHttpClient()
                 val json = """{"token":"$token"}"""
                 val body = json.toRequestBody("application/json".toMediaType())
-                val request = Request.Builder()
-                    .url("https://campus-alert-worker.workers.dev/register-token")
-                    .post(body)
-                    .build()
+                val request =
+                    Request
+                        .Builder()
+                        .url("https://campus-alert-worker.workers.dev/register-token")
+                        .post(body)
+                        .build()
                 client.newCall(request).execute().use { }
             } catch (e: Exception) {
                 Log.w("FCM_TOKEN", "Token registration failed: ${e.message}")
@@ -49,10 +49,15 @@ class FCMImpl {
             }
         }
 
-    fun getAuth(email: String, password: String, onLoginSuccess:  ()-> Unit) {
+    fun getAuth(
+        email: String,
+        password: String,
+        onLoginSuccess: () -> Unit,
+    ) {
         var isLoggingIn = false
         var errorMessage = ""
-        FirebaseAuth.getInstance()
+        FirebaseAuth
+            .getInstance()
             .signInWithEmailAndPassword(email, password)
             .addOnCompleteListener { task ->
                 isLoggingIn = false
@@ -60,11 +65,12 @@ class FCMImpl {
                     Log.d("Auth", "Login successful: ${task.result.user?.uid}")
                     onLoginSuccess()
                 } else {
-                    errorMessage = when (task.exception) {
-                        is FirebaseAuthInvalidCredentialsException -> "Invalid email or password format"
-                        is FirebaseAuthInvalidUserException -> "No account found with that email"
-                        else -> "Login failed — check your connection and try again"
-                    }
+                    errorMessage =
+                        when (task.exception) {
+                            is FirebaseAuthInvalidCredentialsException -> "Invalid email or password format"
+                            is FirebaseAuthInvalidUserException -> "No account found with that email"
+                            else -> "Login failed — check your connection and try again"
+                        }
                     Log.w("Auth", "Login failed", task.exception)
                 }
             }
