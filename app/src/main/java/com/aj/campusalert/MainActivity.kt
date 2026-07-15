@@ -138,7 +138,6 @@ sealed class TriggerState {
     object Failed : TriggerState()
 }
 
-@Preview
 @Composable
 fun PanicButtonScreen(modifier: Modifier = Modifier) {
     var holdProgress by remember { mutableFloatStateOf(0f) }
@@ -284,6 +283,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 //TODO: refactor this code to the standard architecture (with viewmodel and loginRepository)
+//TODO: Refactor this screen to fit composable's navigation
 
 @Composable
 fun LockdownScreen(modifier: Modifier = Modifier){
