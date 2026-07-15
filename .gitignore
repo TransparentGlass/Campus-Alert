@@ -20,3 +20,8 @@ local.properties
 google-services.json*
 
 docs/spec*
+
+# Environment files
+dev.env
+.env
+*.env
