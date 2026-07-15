@@ -23,10 +23,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,17 +38,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.aj.campusalert.login.LoginRepositoryImpl
+import com.aj.campusalert.login.LoginScreen
+import com.aj.campusalert.login.LoginViewModelFactory
 import com.aj.campusalert.ui.theme.CampusAlertTheme
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
-import com.google.firebase.auth.FirebaseAuthInvalidUserException
-import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -65,10 +61,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             CampusAlertTheme {
                 Scaffold(modifier = Modifier.fillMaxSize(), ) { innerPadding ->
-                    val viewModel: LockdownViewModel = viewModel(factory = LockdownViewModelFactory(
+                    val lockdownVM: LockdownViewModel = viewModel(factory = LockdownViewModelFactory(
                         LockdownRepositoryImpl(LocalContext.current)))
+                    val loginVM: com.aj.campusalert.login.LoginViewModel = viewModel(
+                        factory = LoginViewModelFactory(LoginRepositoryImpl(LocalContext.current))
+                    )
                     var isLoggedIn by remember { mutableStateOf(false) }
-                    val lockdownState by viewModel.isLockdownActive.collectAsState()
+                    val lockdownState by lockdownVM.isLockdownActive.collectAsState()
 
                     if (isLoggedIn) {
 
@@ -83,7 +82,10 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     } else {
-                        LoginScreen(onLoginSuccess = { isLoggedIn = true })
+                        LoginScreen(
+                            viewModel = loginVM,
+                            onLoginSuccess = { isLoggedIn = true }
+                        )
                     }
                 }
             }
@@ -204,86 +206,8 @@ fun PanicButtonScreen(modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-fun LoginScreen(onLoginSuccess: () -> Unit, modifier: Modifier = Modifier) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var isLoggingIn by remember { mutableStateOf(false) }
-    var fcmToken by remember { mutableStateOf("Loading...") }
-
-    LaunchedEffect(Unit) {
-        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-            if (task.isSuccessful) {
-                fcmToken = task.result
-            } else {
-                fcmToken = "Failed to get token"
-            }
-        }
-    }
-
-    Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp, alignment = Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Copy and Send the token to me $fcmToken",
-            modifier = Modifier.padding(16.dp),
-            fontSize = 10.sp
-        )
-
-        TextField(
-            value = email,
-            onValueChange = { email = it },
-            label = { Text("Email") }
-        )
-        TextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text("Password") }
-        )
-
-        errorMessage?.let {
-            Text(it, color = Color.Red)
-        }
-
-        Button(
-            onClick = {
-                if (email.isEmpty() || password.isEmpty()) {
-                    errorMessage = "Please enter both email and password"
-                    return@Button
-                }
-
-                errorMessage = null
-                isLoggingIn = true
-
-                FirebaseAuth.getInstance()
-                    .signInWithEmailAndPassword(email, password)
-                    .addOnCompleteListener { task ->
-                        isLoggingIn = false
-                        if (task.isSuccessful) {
-                            Log.d("Auth", "Login successful: ${task.result.user?.uid}")
-                            onLoginSuccess()
-                        } else {
-                            errorMessage = when (task.exception) {
-                                is FirebaseAuthInvalidCredentialsException -> "Invalid email or password format"
-                                is FirebaseAuthInvalidUserException -> "No account found with that email"
-                                else -> "Login failed — check your connection and try again"
-                            }
-                            Log.w("Auth", "Login failed", task.exception)
-                        }
-                    }
-
-
-            }
-        ) {
-            Text(if (isLoggingIn) "Logging in..." else "Log In")
-        }
-    }
-}
-
-//TODO: refactor this code to the standard architecture (with viewmodel and loginRepository)
+// Login functionality moved to login/ package with MVVM architecture
+// See: com.aj.campusalert.login.LoginScreen, LoginViewModel, LoginRepository
 
 @Composable
 fun LockdownScreen(modifier: Modifier = Modifier){
