@@ -5,7 +5,6 @@ package com.aj.campusalert.login
  * Follows the same pattern as FakeLockdownRepo in the existing codebase.
  */
 class FakeLoginRepository : LoginRepository {
-
     var signInResult: Result<String> = Result.success("test-uid-123")
     var signUpResult: Result<String> = Result.success("test-uid-456")
     var forgotPasswordResult: Result<Unit> = Result.success(Unit)
@@ -17,13 +16,19 @@ class FakeLoginRepository : LoginRepository {
     var lastSignUpPassword: String? = null
     var lastForgotPasswordEmail: String? = null
 
-    override suspend fun signIn(email: String, password: String): Result<String> {
+    override suspend fun signIn(
+        email: String,
+        password: String,
+    ): Result<String> {
         lastSignInEmail = email
         lastSignInPassword = password
         return signInResult
     }
 
-    override suspend fun signUp(email: String, password: String): Result<String> {
+    override suspend fun signUp(
+        email: String,
+        password: String,
+    ): Result<String> {
         lastSignUpEmail = email
         lastSignUpPassword = password
         return signUpResult

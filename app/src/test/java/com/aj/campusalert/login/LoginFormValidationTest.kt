@@ -1,14 +1,15 @@
 package com.aj.campusalert.login
 
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
-import org.junit.Assert.*
 
 /**
  * RED Phase — Tests for LoginFormValidation.
  * These will fail because LoginFormValidation doesn't exist yet.
  */
 class LoginFormValidationTest {
-
     // --- Email Validation ---
 
     @Test

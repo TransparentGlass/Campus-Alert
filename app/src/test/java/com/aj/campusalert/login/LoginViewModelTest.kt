@@ -8,9 +8,13 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.junit.Assert.*
 
 /**
  * RED Phase — Tests for LoginViewModel.
@@ -18,7 +22,6 @@ import org.junit.Assert.*
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LoginViewModelTest {
-
     private val testDispatcher = StandardTestDispatcher()
 
     @Before
@@ -97,61 +100,65 @@ class LoginViewModelTest {
     // --- Sign-In ---
 
     @Test
-    fun `signIn sets loading state`() = runTest {
-        val repo = FakeLoginRepository()
-        val viewModel = LoginViewModel(repo)
+    fun `signIn sets loading state`() =
+        runTest {
+            val repo = FakeLoginRepository()
+            val viewModel = LoginViewModel(repo)
 
-        viewModel.onEmailChanged("teacher@school.edu")
-        viewModel.onPasswordChanged("password123")
-        viewModel.signIn()
+            viewModel.onEmailChanged("teacher@school.edu")
+            viewModel.onPasswordChanged("password123")
+            viewModel.signIn()
 
-        assertTrue("State should be Loading during sign-in", viewModel.uiState.value.isLoading)
-        advanceUntilIdle()
-    }
-
-    @Test
-    fun `signIn calls repository with correct credentials`() = runTest {
-        val repo = FakeLoginRepository()
-        val viewModel = LoginViewModel(repo)
-
-        viewModel.onEmailChanged("teacher@school.edu")
-        viewModel.onPasswordChanged("password123")
-        viewModel.signIn()
-        advanceUntilIdle()
-
-        assertEquals("teacher@school.edu", repo.lastSignInEmail)
-        assertEquals("password123", repo.lastSignInPassword)
-    }
+            assertTrue("State should be Loading during sign-in", viewModel.uiState.value.isLoading)
+            advanceUntilIdle()
+        }
 
     @Test
-    fun `signIn sets success state on success`() = runTest {
-        val repo = FakeLoginRepository()
-        repo.signInResult = Result.success("uid-123")
-        val viewModel = LoginViewModel(repo)
+    fun `signIn calls repository with correct credentials`() =
+        runTest {
+            val repo = FakeLoginRepository()
+            val viewModel = LoginViewModel(repo)
 
-        viewModel.onEmailChanged("teacher@school.edu")
-        viewModel.onPasswordChanged("password123")
-        viewModel.signIn()
-        advanceUntilIdle()
+            viewModel.onEmailChanged("teacher@school.edu")
+            viewModel.onPasswordChanged("password123")
+            viewModel.signIn()
+            advanceUntilIdle()
 
-        assertTrue("State should be Success on successful sign-in", viewModel.uiState.value is LoginUiState.Success)
-    }
+            assertEquals("teacher@school.edu", repo.lastSignInEmail)
+            assertEquals("password123", repo.lastSignInPassword)
+        }
 
     @Test
-    fun `signIn sets error state on failure`() = runTest {
-        val repo = FakeLoginRepository()
-        repo.signInResult = Result.failure(Exception("Invalid credentials"))
-        val viewModel = LoginViewModel(repo)
+    fun `signIn sets success state on success`() =
+        runTest {
+            val repo = FakeLoginRepository()
+            repo.signInResult = Result.success("uid-123")
+            val viewModel = LoginViewModel(repo)
 
-        viewModel.onEmailChanged("teacher@school.edu")
-        viewModel.onPasswordChanged("wrongpass")
-        viewModel.signIn()
-        advanceUntilIdle()
+            viewModel.onEmailChanged("teacher@school.edu")
+            viewModel.onPasswordChanged("password123")
+            viewModel.signIn()
+            advanceUntilIdle()
 
-        val state = viewModel.uiState.value
-        assertTrue("State should be Error on failed sign-in", state is LoginUiState.Error)
-        assertNotNull("Error state should have auth error message", (state as LoginUiState.Error).authError)
-    }
+            assertTrue("State should be Success on successful sign-in", viewModel.uiState.value is LoginUiState.Success)
+        }
+
+    @Test
+    fun `signIn sets error state on failure`() =
+        runTest {
+            val repo = FakeLoginRepository()
+            repo.signInResult = Result.failure(Exception("Invalid credentials"))
+            val viewModel = LoginViewModel(repo)
+
+            viewModel.onEmailChanged("teacher@school.edu")
+            viewModel.onPasswordChanged("wrongpass")
+            viewModel.signIn()
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertTrue("State should be Error on failed sign-in", state is LoginUiState.Error)
+            assertNotNull("Error state should have auth error message", (state as LoginUiState.Error).authError)
+        }
 
     @Test
     fun `signIn does not proceed with invalid email`() {
@@ -201,20 +208,21 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun `signUp calls repository with credentials`() = runTest {
-        val repo = FakeLoginRepository()
-        val viewModel = LoginViewModel(repo)
+    fun `signUp calls repository with credentials`() =
+        runTest {
+            val repo = FakeLoginRepository()
+            val viewModel = LoginViewModel(repo)
 
-        viewModel.onEmailChanged("newteacher@school.edu")
-        viewModel.onPasswordChanged("StrongPass1")
-        viewModel.onConfirmPasswordChanged("StrongPass1")
-        viewModel.toggleSignUpMode()
-        viewModel.signUp()
-        advanceUntilIdle()
+            viewModel.onEmailChanged("newteacher@school.edu")
+            viewModel.onPasswordChanged("StrongPass1")
+            viewModel.onConfirmPasswordChanged("StrongPass1")
+            viewModel.toggleSignUpMode()
+            viewModel.signUp()
+            advanceUntilIdle()
 
-        assertEquals("newteacher@school.edu", repo.lastSignUpEmail)
-        assertEquals("StrongPass1", repo.lastSignUpPassword)
-    }
+            assertEquals("newteacher@school.edu", repo.lastSignUpEmail)
+            assertEquals("StrongPass1", repo.lastSignUpPassword)
+        }
 
     @Test
     fun `signUp validates confirm password`() {
@@ -248,54 +256,58 @@ class LoginViewModelTest {
     // --- Forgot Password ---
 
     @Test
-    fun `forgotPassword calls repository with email`() = runTest {
-        val repo = FakeLoginRepository()
-        val viewModel = LoginViewModel(repo)
+    fun `forgotPassword calls repository with email`() =
+        runTest {
+            val repo = FakeLoginRepository()
+            val viewModel = LoginViewModel(repo)
 
-        viewModel.onEmailChanged("teacher@school.edu")
-        viewModel.forgotPassword()
-        advanceUntilIdle()
+            viewModel.onEmailChanged("teacher@school.edu")
+            viewModel.forgotPassword()
+            advanceUntilIdle()
 
-        assertEquals("teacher@school.edu", repo.lastForgotPasswordEmail)
-    }
-
-    @Test
-    fun `forgotPassword sets success state`() = runTest {
-        val repo = FakeLoginRepository()
-        val viewModel = LoginViewModel(repo)
-
-        viewModel.onEmailChanged("teacher@school.edu")
-        viewModel.forgotPassword()
-        advanceUntilIdle()
-
-        assertTrue("State should be PasswordResetSent", viewModel.uiState.value is LoginUiState.PasswordResetSent)
-    }
+            assertEquals("teacher@school.edu", repo.lastForgotPasswordEmail)
+        }
 
     @Test
-    fun `forgotPassword sets error state on failure`() = runTest {
-        val repo = FakeLoginRepository()
-        repo.forgotPasswordResult = Result.failure(Exception("Email not found"))
-        val viewModel = LoginViewModel(repo)
+    fun `forgotPassword sets success state`() =
+        runTest {
+            val repo = FakeLoginRepository()
+            val viewModel = LoginViewModel(repo)
 
-        viewModel.onEmailChanged("unknown@school.edu")
-        viewModel.forgotPassword()
-        advanceUntilIdle()
+            viewModel.onEmailChanged("teacher@school.edu")
+            viewModel.forgotPassword()
+            advanceUntilIdle()
 
-        assertTrue("State should be Error on failed password reset", viewModel.uiState.value is LoginUiState.Error)
-    }
+            assertTrue("State should be PasswordResetSent", viewModel.uiState.value is LoginUiState.PasswordResetSent)
+        }
+
+    @Test
+    fun `forgotPassword sets error state on failure`() =
+        runTest {
+            val repo = FakeLoginRepository()
+            repo.forgotPasswordResult = Result.failure(Exception("Email not found"))
+            val viewModel = LoginViewModel(repo)
+
+            viewModel.onEmailChanged("unknown@school.edu")
+            viewModel.forgotPassword()
+            advanceUntilIdle()
+
+            assertTrue("State should be Error on failed password reset", viewModel.uiState.value is LoginUiState.Error)
+        }
 
     // --- Remember Me ---
 
     @Test
-    fun `setRememberMe persists to repository`() = runTest {
-        val repo = FakeLoginRepository()
-        val viewModel = LoginViewModel(repo)
+    fun `setRememberMe persists to repository`() =
+        runTest {
+            val repo = FakeLoginRepository()
+            val viewModel = LoginViewModel(repo)
 
-        viewModel.setRememberMe(true)
-        advanceUntilIdle()
+            viewModel.setRememberMe(true)
+            advanceUntilIdle()
 
-        assertTrue(repo.getRememberMeResult)
-    }
+            assertTrue(repo.getRememberMeResult)
+        }
 
     @Test
     fun `resetState goes back to Idle`() {

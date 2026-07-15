@@ -17,17 +17,20 @@ class FakeFCMRepo : FCMRepository {
                 val client = OkHttpClient()
                 val json = """{"token":"$token"}"""
                 val body = json.toRequestBody("application/json".toMediaType())
-                val request = Request.Builder()
-                    .url("https://campus-alert-worker.workers.dev/register-token")
-                    .post(body)
-                    .build()
-                client.newCall(request).execute().use {response -> response.isSuccessful}
+                val request =
+                    Request
+                        .Builder()
+                        .url("https://campus-alert-worker.workers.dev/register-token")
+                        .post(body)
+                        .build()
+                client.newCall(request).execute().use { response -> response.isSuccessful }
             } catch (e: Exception) {
                 Log.w("FCM_TOKEN", "Token registration failed: ${e.message}")
                 false
             }
         }
     }
+
     override suspend fun getToken() {
         return
     }

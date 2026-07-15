@@ -1,14 +1,16 @@
 package com.aj.campusalert.login
 
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.Assert.*
 
 /**
  * RED Phase — Tests for LoginUiState.
  * These will fail because LoginUiState doesn't exist yet.
  */
 class LoginUiStateTest {
-
     @Test
     fun `LoginUiState Idle has no email error and no auth error`() {
         val state = LoginUiState.Idle
