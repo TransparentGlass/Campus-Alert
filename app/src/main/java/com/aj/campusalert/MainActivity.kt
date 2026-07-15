@@ -39,18 +39,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aj.campusalert.data.FirebaseRepositoryImpl
 import com.aj.campusalert.ui.theme.CampusAlertTheme
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
-import com.google.firebase.auth.FirebaseAuthInvalidUserException
-import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -214,29 +209,13 @@ fun LoginScreen(onLoginSuccess: () -> Unit, modifier: Modifier = Modifier) {
     val errorMessage by viewModel.errorMessage.collectAsState()
     val isLoggingIn by viewModel.isLoggingIn.collectAsState()
     val isLoggedIn by viewModel.isLoggedIn.collectAsState()
-    var fcmToken by remember { mutableStateOf("Loading...") }
 
-//    LaunchedEffect(Unit) {
-//        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-//            if (task.isSuccessful) {
-//                fcmToken = task.result
-//            } else {
-//                fcmToken = "Failed to get token"
-//            }
-//        }
-//    }
 
     Column(
         modifier = modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp, alignment = Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-//        Text(
-//            text = "Copy and Send the token to me $fcmToken",
-//            modifier = Modifier.padding(16.dp),
-//            fontSize = 10.sp
-//        )
-
         TextField(
             value = email,
             onValueChange = { email = it },
@@ -268,7 +247,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-//TODO: refactor this code to the standard architecture (with viewmodel and loginRepository)
 //TODO: Refactor this screen to fit composable's navigation
 
 @Composable
@@ -288,7 +266,6 @@ fun LockdownScreen(modifier: Modifier = Modifier){
         DeactivateLockdown(viewModel, "School 123")
     }
 }
-//TODO: School Id is initialized in login
 //TODO: Admin dashboard
 
 @Composable
