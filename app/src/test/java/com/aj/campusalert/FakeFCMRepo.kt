@@ -1,7 +1,6 @@
 package com.aj.campusalert
 
 import android.util.Log
-import com.aj.campusalert.data.FCMRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType

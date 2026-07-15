@@ -1,6 +1,5 @@
 package com.aj.campusalert
 
-import com.aj.campusalert.data.FCMImpl
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
