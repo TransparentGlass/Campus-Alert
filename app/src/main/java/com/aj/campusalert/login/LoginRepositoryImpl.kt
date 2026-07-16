@@ -75,11 +75,18 @@ class LoginRepositoryImpl(
             Result.failure(Exception("An account already exists with this email"))
         } catch (e: IllegalArgumentException) {
             Result.failure(Exception("Invalid email or weak password"))
-        } catch (e: FirebaseFirestoreException){
+        } catch (e: FirebaseFirestoreException) {
             when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> { Result.failure(Exception("Permission denied in the database"))  }
-                FirebaseFirestoreException.Code.UNAVAILABLE -> { Result.failure( Exception("Login failed — check your connection and try again")) }
-                else -> { Result.failure(Exception("Something went wrong in the database"))
+                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
+                    Result.failure(Exception("Permission denied in the database"))
+                }
+
+                FirebaseFirestoreException.Code.UNAVAILABLE -> {
+                    Result.failure(Exception("Login failed — check your connection and try again"))
+                }
+
+                else -> {
+                    Result.failure(Exception("Something went wrong in the database"))
                 }
             }
         }

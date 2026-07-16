@@ -74,15 +74,14 @@ sealed class UserProfile {
             FirestoreFields.NAME to name,
             FirestoreFields.FCM_TOKEN to fcmToken,
             FirestoreFields.PHONE_NUMBER to phoneNumber,
-            "canTrigger" to true,
-            "createdAt" to FieldValue.serverTimestamp(),
+            FirestoreFields.CAN_TRIGGER to true,
+            FirestoreFields.CREATED_AT to FieldValue.serverTimestamp(),
             FirestoreFields.LAST_STATUS to "",
             FirestoreFields.LAST_STATUS_LOCATION to "",
             FirestoreFields.LAST_STATUS_AT to FieldValue.serverTimestamp()
-
         )
     }
-    }
+}
 object FirestoreFields{
     const val FCM_TOKEN = "fcmToken"
     const val PHONE_NUMBER = "phoneNumber"
@@ -91,7 +90,8 @@ object FirestoreFields{
     const val LAST_STATUS_LOCATION = "lastStatusLocation"
     const val LAST_STATUS_AT = "lastStatusAt"
     const val UID = "uid"
-
+    const val CAN_TRIGGER = "canTrigger"
+    const val CREATED_AT = "createdAt"
 
     object COLLECTION {
         const val SCHOOL = "schools"
