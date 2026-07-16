@@ -20,7 +20,7 @@ private val Context.loginDataStore by preferencesDataStore(name = "login_prefs")
 class LoginRepositoryImpl(
     private val context: Context,
     private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
-    private val firestore: FirestoreRepository = FirestoreRepositoryImpl()
+    private val firestore: FirestoreRepository = FirestoreRepositoryImpl(),
 ) : LoginRepository {
     private val rememberMeKey = booleanPreferencesKey("remember_me")
 
@@ -31,31 +31,32 @@ class LoginRepositoryImpl(
         return try {
             val result = auth.signInWithEmailAndPassword(email, password).await()
             val uid = result.user?.uid ?: return Result.failure(Exception("Login failed - no UID"))
-            //TODO: Add update to the database when success
-            //TODO: Implement school id, and Student or Teacher role in the register procedure
-            //Default role teacher; Multiple roles yet to be implemented
+            // TODO: Add update to the database when success
+            // TODO: Implement school id, and Student or Teacher role in the register procedure
+            // Default role teacher; Multiple roles yet to be implemented
             val fcmToken = firestore.getFcmToken().getOrNull()
-            val user = UserProfile.Teacher(name = email, schoolID = "SchoolID", uid )
+            val user = UserProfile.Teacher(name = email, schoolID = "SchoolID", uid)
             firestore.updateFcmToken(user, uid, fcmToken)
             Result.success(uid)
-
         } catch (e: FirebaseAuthInvalidCredentialsException) {
             Result.failure(Exception("Invalid email or password format"))
         } catch (e: FirebaseAuthInvalidUserException) {
             Result.failure(Exception("No account found with that email"))
-        } catch (e: FirebaseFirestoreException){
+        } catch (e: FirebaseFirestoreException) {
             when (e.code) {
                 FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
                     Result.failure(Exception("Permission denied in the database"))
                 }
+
                 FirebaseFirestoreException.Code.UNAVAILABLE -> {
                     Result.failure(Exception("Login failed — check your connection and try again"))
                 }
+
                 else -> {
                     Result.failure(Exception("Something went wrong in the database"))
                 }
             }
-        }catch (e: Exception) {
+        } catch (e: Exception) {
             Result.failure(Exception(e.message))
         }
     }
@@ -70,7 +71,6 @@ class LoginRepositoryImpl(
             val user = UserProfile.Teacher(email, schoolID = "SchoolID", uid)
             firestore.addUserToDB(user = user, phoneNumber = "09XXXXXXXX", uid)
             Result.success(uid)
-
         } catch (e: FirebaseAuthUserCollisionException) {
             Result.failure(Exception("An account already exists with this email"))
         } catch (e: IllegalArgumentException) {
@@ -89,8 +89,7 @@ class LoginRepositoryImpl(
                     Result.failure(Exception("Something went wrong in the database"))
                 }
             }
-        }
-        catch (e: Exception) {
+        } catch (e: Exception) {
             Result.failure(Exception(e.message))
         }
     }
@@ -110,5 +109,4 @@ class LoginRepositoryImpl(
     }
 
     override suspend fun getRememberMe(): Boolean = context.loginDataStore.data.first()[rememberMeKey] ?: false
-
 }
