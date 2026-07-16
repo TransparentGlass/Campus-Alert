@@ -1,7 +1,6 @@
 package com.aj.campusalert.login
 
 import android.content.Context
-import android.util.Log
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
@@ -46,9 +45,14 @@ class LoginRepositoryImpl(
             Result.failure(Exception("No account found with that email"))
         } catch (e: FirebaseFirestoreException){
             when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> { Result.failure(Exception("Permission denied in the database"))  }
-                FirebaseFirestoreException.Code.UNAVAILABLE -> { Result.failure(Exception("Login failed — check your connection and try again")) }
-                else -> { Result.failure(Exception("Something went wrong in the database"))
+                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
+                    Result.failure(Exception("Permission denied in the database"))
+                }
+                FirebaseFirestoreException.Code.UNAVAILABLE -> {
+                    Result.failure(Exception("Login failed — check your connection and try again"))
+                }
+                else -> {
+                    Result.failure(Exception("Something went wrong in the database"))
                 }
             }
         }catch (e: Exception) {
