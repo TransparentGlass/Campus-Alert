@@ -6,8 +6,8 @@ import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.tasks.await
 
 
-class FirestoreRepositoryImpl : FirestoreRepository {
-    private val firestore = FirebaseFirestore.getInstance()
+
+class FirestoreRepositoryImpl(private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()) : FirestoreRepository {
     override suspend fun addUserToDB(
         user: UserProfile,
         phoneNumber: String,

@@ -37,25 +37,21 @@ class LoginRepositoryImpl(
             //Default role teacher; Multiple roles yet to be implemented
             val fcmToken = firestore.getFcmToken().getOrNull()
             val user = UserProfile.Teacher(name = email, schoolID = "SchoolID", uid )
-
-            try{
-                firestore.updateFcmToken(user, uid, fcmToken)
-            } catch (e: FirebaseFirestoreException){
-                when (e.code) {
-                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> { throw Exception("Permission denied in the database") }
-                    FirebaseFirestoreException.Code.UNAVAILABLE -> { throw Exception("Login failed — check your connection and try again") }
-                    else -> { throw Exception("Something went wrong in the database")
-                    }
-                }
-            }
-
+            firestore.updateFcmToken(user, uid, fcmToken)
             Result.success(uid)
 
         } catch (e: FirebaseAuthInvalidCredentialsException) {
             Result.failure(Exception("Invalid email or password format"))
         } catch (e: FirebaseAuthInvalidUserException) {
             Result.failure(Exception("No account found with that email"))
-        } catch (e: Exception) {
+        } catch (e: FirebaseFirestoreException){
+            when (e.code) {
+                FirebaseFirestoreException.Code.PERMISSION_DENIED -> { Result.failure(Exception("Permission denied in the database"))  }
+                FirebaseFirestoreException.Code.UNAVAILABLE -> { Result.failure(Exception("Login failed — check your connection and try again")) }
+                else -> { Result.failure(Exception("Something went wrong in the database"))
+                }
+            }
+        }catch (e: Exception) {
             Result.failure(Exception(e.message))
         }
     }
@@ -68,24 +64,22 @@ class LoginRepositoryImpl(
             val result = auth.createUserWithEmailAndPassword(email, password).await()
             val uid = result.user?.uid ?: return Result.failure(Exception("Sign up failed - no UID"))
             val user = UserProfile.Teacher(email, schoolID = "SchoolID", uid)
-            try{
-                firestore.addUserToDB(user = user, phoneNumber = "09XXXXXXXX", uid)
-            }catch (e: FirebaseFirestoreException){
-                result.user?.delete()?.await()
-                when (e.code) {
-                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> { throw Exception("Contact Administrator! Permission denied in the database") }
-                    FirebaseFirestoreException.Code.UNAVAILABLE -> { throw Exception("Login failed — check your connection and try again") }
-                    else -> { throw Exception("Something went wrong in the database")
-                    }
-                }
-            }
+            firestore.addUserToDB(user = user, phoneNumber = "09XXXXXXXX", uid)
             Result.success(uid)
 
         } catch (e: FirebaseAuthUserCollisionException) {
             Result.failure(Exception("An account already exists with this email"))
         } catch (e: IllegalArgumentException) {
             Result.failure(Exception("Invalid email or weak password"))
-        } catch (e: Exception) {
+        } catch (e: FirebaseFirestoreException){
+            when (e.code) {
+                FirebaseFirestoreException.Code.PERMISSION_DENIED -> { Result.failure(Exception("Permission denied in the database"))  }
+                FirebaseFirestoreException.Code.UNAVAILABLE -> { Result.failure( Exception("Login failed — check your connection and try again")) }
+                else -> { Result.failure(Exception("Something went wrong in the database"))
+                }
+            }
+        }
+        catch (e: Exception) {
             Result.failure(Exception(e.message))
         }
     }
