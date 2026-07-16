@@ -73,12 +73,12 @@ sealed class UserProfile {
             phoneNumber: String,
         ) = mapOf(
             FirestoreFields.NAME to name,
-                FirestoreFields.FCM_TOKEN to fcmToken,
-                FirestoreFields.PHONE_NUMBER to phoneNumber,
-                FirestoreFields.LAST_STATUS to "",
-                FirestoreFields.LAST_STATUS_LOCATION to "",
-                FirestoreFields.LAST_STATUS_AT to FieldValue.serverTimestamp(),
-            )
+            FirestoreFields.FCM_TOKEN to fcmToken,
+            FirestoreFields.PHONE_NUMBER to phoneNumber,
+            FirestoreFields.LAST_STATUS to "",
+            FirestoreFields.LAST_STATUS_LOCATION to "",
+            FirestoreFields.LAST_STATUS_AT to FieldValue.serverTimestamp(),
+        )
     }
 
     // WARNING!! For the prototype, by default, the teacher gains trigger access.
@@ -95,15 +95,15 @@ sealed class UserProfile {
             phoneNumber: String,
         ) = mapOf(
             FirestoreFields.UID to uid,
-                FirestoreFields.NAME to name,
-                FirestoreFields.FCM_TOKEN to fcmToken,
-                FirestoreFields.PHONE_NUMBER to phoneNumber,
-                FirestoreFields.CAN_TRIGGER to true,
-                FirestoreFields.CREATED_AT to FieldValue.serverTimestamp(),
-                FirestoreFields.LAST_STATUS to "",
-                FirestoreFields.LAST_STATUS_LOCATION to "",
-                FirestoreFields.LAST_STATUS_AT to FieldValue.serverTimestamp(),
-            )
+            FirestoreFields.NAME to name,
+            FirestoreFields.FCM_TOKEN to fcmToken,
+            FirestoreFields.PHONE_NUMBER to phoneNumber,
+            FirestoreFields.CAN_TRIGGER to true,
+            FirestoreFields.CREATED_AT to FieldValue.serverTimestamp(),
+            FirestoreFields.LAST_STATUS to "",
+            FirestoreFields.LAST_STATUS_LOCATION to "",
+            FirestoreFields.LAST_STATUS_AT to FieldValue.serverTimestamp(),
+        )
     }
 }
 

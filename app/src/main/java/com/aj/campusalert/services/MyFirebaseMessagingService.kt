@@ -36,13 +36,17 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
                     repository.setLockdownActive(true)
                 }
             }
+
             "ALL_CLEAR" -> {
                 serviceScope.launch {
                     Log.d(TAG, "Lockdown status received: All Clear")
                     repository.setLockdownActive(false)
                 }
             }
-            else -> Log.w(TAG, "Unknown lockdown status: $type")
+
+            else -> {
+                Log.w(TAG, "Unknown lockdown status: $type")
+            }
         }
     }
 

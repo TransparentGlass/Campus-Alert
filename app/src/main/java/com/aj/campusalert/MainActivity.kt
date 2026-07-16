@@ -208,12 +208,21 @@ fun PanicButtonScreen(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(16.dp))
 
         when (triggerState) {
-            is TriggerState.Sending -> Text("Sending alert...")
+            is TriggerState.Sending -> {
+                Text("Sending alert...")
+            }
+
             is TriggerState.Sent -> {
                 Text("Alert sent successfully")
             }
-            is TriggerState.Failed -> Text("Failed to send — check connection")
-            is TriggerState.Idle -> Text("")
+
+            is TriggerState.Failed -> {
+                Text("Failed to send — check connection")
+            }
+
+            is TriggerState.Idle -> {
+                Text("")
+            }
         }
     }
 }
