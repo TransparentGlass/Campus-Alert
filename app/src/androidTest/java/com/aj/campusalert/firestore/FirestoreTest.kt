@@ -23,17 +23,14 @@ class FirestoreTest {
     @Before
     fun setup() {
         runTest {
-            // 1. Point to Emulators
             auth = FirebaseAuth.getInstance()
             auth.useEmulator("10.0.2.2", 9099)
 
             firestore = FirebaseFirestore.getInstance()
             firestore.useEmulator("10.0.2.2", 8080)
 
-            // 2. Inject configured firestore into repo
             repo = FirestoreRepositoryImpl(firestore)
 
-            // 3. Create/Sign-in Test User
             try {
                 auth.createUserWithEmailAndPassword("test@app.test", "password").await()
             } catch (e: Exception) {
@@ -46,7 +43,6 @@ class FirestoreTest {
     @After
     fun teardown() {
         runTest {
-            // 1. Sign out the user so the next test starts fresh
             auth.signOut()
         }
     }
