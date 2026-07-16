@@ -71,9 +71,8 @@ sealed class UserProfile {
         override fun toMap(
             fcmToken: String?,
             phoneNumber: String,
-        ) =
-            mapOf(
-                FirestoreFields.NAME to name,
+        ) = mapOf(
+            FirestoreFields.NAME to name,
                 FirestoreFields.FCM_TOKEN to fcmToken,
                 FirestoreFields.PHONE_NUMBER to phoneNumber,
                 FirestoreFields.LAST_STATUS to "",
@@ -94,9 +93,8 @@ sealed class UserProfile {
         override fun toMap(
             fcmToken: String?,
             phoneNumber: String,
-        ) =
-            mapOf(
-                FirestoreFields.UID to uid,
+        ) = mapOf(
+            FirestoreFields.UID to uid,
                 FirestoreFields.NAME to name,
                 FirestoreFields.FCM_TOKEN to fcmToken,
                 FirestoreFields.PHONE_NUMBER to phoneNumber,
