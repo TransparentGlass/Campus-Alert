@@ -17,4 +17,11 @@ local.properties
 
 # 🚨 PRIVATE SECURITY KEYS (Do not commit)
 *-firebase-adminsdk-*.json
-app/src/google-services.json
+google-services.json*
+
+docs/spec*
+
+# Environment files
+dev.env
+.env
+*.env

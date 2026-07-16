@@ -11,7 +11,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 class MyFirebaseMessagingService : FirebaseMessagingService() {
-
     // A structured scope tied to the service's lifecycle, backed by a SupervisorJob
     private val serviceScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 

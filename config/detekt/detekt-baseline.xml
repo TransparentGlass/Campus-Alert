@@ -1,0 +1,137 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:LoginScreen.kt$@Composable fun LoginScreen( viewModel: LoginViewModel, onLoginSuccess: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionMaxLength:LoginFormValidationTest.kt$LoginFormValidationTest$@Test fun `validateConfirmPassword returns error when confirm is empty`()</ID>
+    <ID>FunctionMaxLength:LoginFormValidationTest.kt$LoginFormValidationTest$@Test fun `validateConfirmPassword returns error when passwords do not match`()</ID>
+    <ID>FunctionMaxLength:LoginFormValidationTest.kt$LoginFormValidationTest$@Test fun `validatePassword returns error for sign-up password without number`()</ID>
+    <ID>FunctionMaxLength:LoginFormValidationTest.kt$LoginFormValidationTest$@Test fun `validatePassword returns error for sign-up password without uppercase or number`()</ID>
+    <ID>FunctionMaxLength:LoginFormValidationTest.kt$LoginFormValidationTest$@Test fun `validatePassword returns error for sign-up password without uppercase`()</ID>
+    <ID>FunctionMaxLength:LoginViewModelTest.kt$LoginViewModelTest$@Test fun `onConfirmPasswordChanged updates confirm password in form state`()</ID>
+    <ID>FunctionMaxLength:LoginViewModelTest.kt$LoginViewModelTest$@Test fun `signUp returns error on password not meeting strength requirements`()</ID>
+    <ID>FunctionNaming:LoginScreen.kt$@Composable fun LoginScreen( viewModel: LoginViewModel, onLoginSuccess: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:MainActivity.kt$@Composable fun DeactivateLockdown( viewModel: LockdownViewModel, schoolID: String, )</ID>
+    <ID>FunctionNaming:MainActivity.kt$@Composable fun LockdownScreen(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:MainActivity.kt$@Preview @Composable fun PanicButtonScreen(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:Theme.kt$@Composable fun CampusAlertTheme( darkTheme: Boolean = isSystemInDarkTheme(), dynamicColor: Boolean = true, content: @Composable () -&gt; Unit, )</ID>
+    <ID>LongMethod:LoginScreen.kt$@Composable fun LoginScreen( viewModel: LoginViewModel, onLoginSuccess: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:MainActivity.kt$@Preview @Composable fun PanicButtonScreen(modifier: Modifier = Modifier)</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$1.78f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$10.02f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$10.17f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$10.34f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$10.47f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$10.59f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$10.74f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$11.21f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$11.35f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$11.56f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$11.78f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$11.84f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$11.99f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$12.0f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$12.16f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$12.22f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$12.44f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$12.65f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$12.79f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$13.26f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$13.53f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$13.55f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$13.66f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$13.83f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$13.86f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$14.2f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$14.76f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$14.92f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$14.97f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$14.98f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$15.03f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$15.0f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$15.49f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$16.38f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$16.39f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$16.47f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$16.64f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$16.75f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$16.87f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$16.8f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$16.99f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$17.0f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$18.66f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$19.08f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$19.2f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$19.56f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$19.5f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$19.73f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$2.73f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$20.73f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$21.07f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$21.0f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$21.26f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$21.27f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$22.0f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$22.26f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$22.99f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$23.0f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$3.08f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$3.0f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$3.27f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$4.27f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$4.28f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$4.5f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$4.74f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$4.75f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$5.2f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$6.55f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$7.01f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$7.0f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$7.13f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$7.2f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$7.36f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$7.53f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$7.61f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$8.01f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$8.3f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$9.02f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$9.03f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$9.08f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$9.0f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$9.24f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$9.25f</ID>
+    <ID>MagicNumber:AppIcons.kt$AppIcons$9.8f</ID>
+    <ID>MagicNumber:Color.kt$0xFF0F172A</ID>
+    <ID>MagicNumber:Color.kt$0xFF1A56DB</ID>
+    <ID>MagicNumber:Color.kt$0xFF1E293B</ID>
+    <ID>MagicNumber:Color.kt$0xFF1E3A5F</ID>
+    <ID>MagicNumber:Color.kt$0xFF3B82F6</ID>
+    <ID>MagicNumber:Color.kt$0xFFDBEAFE</ID>
+    <ID>MagicNumber:Color.kt$0xFFDC2626</ID>
+    <ID>MagicNumber:Color.kt$0xFFF1F5F9</ID>
+    <ID>MagicNumber:Color.kt$0xFFF87171</ID>
+    <ID>MagicNumber:Color.kt$0xFFF8FAFC</ID>
+    <ID>MagicNumber:Color.kt$0xFFFFFFFF</ID>
+    <ID>MagicNumber:LockdownViewModel.kt$LockdownViewModel$5000</ID>
+    <ID>MagicNumber:LoginFormValidation.kt$LoginFormValidation$6</ID>
+    <ID>MagicNumber:LoginFormValidation.kt$LoginFormValidation$8</ID>
+    <ID>MagicNumber:LoginScreen.kt$300</ID>
+    <ID>MagicNumber:MainActivity.kt$1400</ID>
+    <ID>MagicNumber:MainActivity.kt$16L</ID>
+    <ID>ReturnCount:LoginFormValidation.kt$LoginFormValidation$fun validateConfirmPassword( password: String, confirmPassword: String, ): String?</ID>
+    <ID>ReturnCount:LoginFormValidation.kt$LoginFormValidation$fun validateEmail(email: String): String?</ID>
+    <ID>ReturnCount:LoginFormValidation.kt$LoginFormValidation$fun validatePassword( password: String, isSignUp: Boolean, ): String?</ID>
+    <ID>StringLiteralDuplication:LoginFormValidation.kt$LoginFormValidation$"Must be 8+ chars with uppercase &amp; number"</ID>
+    <ID>StringLiteralDuplication:LoginFormValidation.kt$LoginFormValidation$"Please enter a valid email address"</ID>
+    <ID>SwallowedException:LoginRepositoryImpl.kt$LoginRepositoryImpl$e: Exception</ID>
+    <ID>SwallowedException:LoginRepositoryImpl.kt$LoginRepositoryImpl$e: FirebaseAuthInvalidCredentialsException</ID>
+    <ID>SwallowedException:LoginRepositoryImpl.kt$LoginRepositoryImpl$e: FirebaseAuthInvalidUserException</ID>
+    <ID>SwallowedException:LoginRepositoryImpl.kt$LoginRepositoryImpl$e: FirebaseAuthUserCollisionException</ID>
+    <ID>SwallowedException:LoginRepositoryImpl.kt$LoginRepositoryImpl$e: IllegalArgumentException</ID>
+    <ID>TooGenericExceptionCaught:FCMImpl.kt$FCMImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LockdownRepositoryImpl.kt$LockdownRepositoryImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LoginRepositoryImpl.kt$LoginRepositoryImpl$e: Exception</ID>
+    <ID>UnusedParameter:MainActivity.kt$modifier: Modifier = Modifier</ID>
+    <ID>UnusedPrivateProperty:LoginScreen.kt$val buttonAlpha by animateFloatAsState( targetValue = if (uiState.isLoading) 0.6f else 1f, animationSpec = tween(durationMillis = 300), label = "buttonAlpha", )</ID>
+  </CurrentIssues>
+</SmellBaseline>
