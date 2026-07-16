@@ -71,8 +71,7 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.8.9")
     implementation("com.google.firebase:firebase-firestore")
 
-    //Test dependencies
+    // Test dependencies
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test:rules:1.6.1")
-
 }
