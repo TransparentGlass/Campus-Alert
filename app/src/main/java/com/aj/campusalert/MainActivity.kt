@@ -1,4 +1,5 @@
 package com.aj.campusalert
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -76,11 +77,23 @@ class MainActivity : ComponentActivity() {
 
                     if (isLoggedIn) {
                         if (lockdownState) {
-                            Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.BottomCenter) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .padding(innerPadding),
+                                contentAlignment = Alignment.BottomCenter,
+                            ) {
                                 LockdownScreen(modifier = Modifier.padding(20.dp))
                             }
                         } else {
-                            Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.BottomCenter) {
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .padding(innerPadding),
+                                contentAlignment = Alignment.BottomCenter,
+                            ) {
                                 PanicButtonScreen(modifier = Modifier.padding(bottom = 20.dp))
                             }
                         }
@@ -111,7 +124,8 @@ class MainActivity : ComponentActivity() {
             ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.POST_NOTIFICATIONS,
-            ) == PackageManager.PERMISSION_GRANTED -> {}
+            ) == PackageManager.PERMISSION_GRANTED -> {
+            }
 
             ActivityCompat.shouldShowRequestPermissionRationale(
                 this,
@@ -160,7 +174,11 @@ fun PanicButtonScreen(modifier: Modifier = Modifier) {
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(progress = { holdProgress }, modifier = Modifier.size(190.dp), trackColor = Color.Black)
+            CircularProgressIndicator(
+                progress = { holdProgress },
+                modifier = Modifier.size(190.dp),
+                trackColor = Color.Black,
+            )
             Box(
                 modifier =
                     Modifier
@@ -175,12 +193,21 @@ fun PanicButtonScreen(modifier: Modifier = Modifier) {
                                         val progressJob =
                                             launch {
                                                 while (true) {
-                                                    val elapsed = System.currentTimeMillis() - startTime
+                                                    val elapsed =
+                                                        System.currentTimeMillis() - startTime
 
-                                                    holdProgress = (elapsed.toFloat() / holdDurationMs).coerceIn(0f, 1f)
+                                                    holdProgress =
+                                                        (elapsed.toFloat() / holdDurationMs).coerceIn(
+                                                            0f,
+                                                            1f,
+                                                        )
 
                                                     if (elapsed >= holdDurationMs) {
-                                                        val success = viewModel.triggerStatus("School 123", true)
+                                                        val success =
+                                                            viewModel.triggerStatus(
+                                                                "School 123",
+                                                                true,
+                                                            )
                                                         triggerState =
                                                             if (success) {
                                                                 println("Sent")
@@ -242,7 +269,10 @@ fun LockdownScreen(modifier: Modifier = Modifier) {
     val isLockdown by viewModel.isLockdownActive.collectAsState()
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(8.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp, alignment = Alignment.CenterVertically),
     ) {
@@ -265,13 +295,16 @@ fun DeactivateLockdown(
     val scope = rememberCoroutineScope()
     var isSending by remember { mutableStateOf(false) }
 
-    Button(onClick = {
-        scope.launch {
-            isSending = true
-            viewModel.triggerStatus(schoolID, false)
-            isSending = false
-        }
-    }, enabled = !isSending) {
+    Button(
+        onClick = {
+            scope.launch {
+                isSending = true
+                viewModel.triggerStatus(schoolID, false)
+                isSending = false
+            }
+        },
+        enabled = !isSending,
+    ) {
         Text(if (isSending) "Sending" else "Deactivate Lockdown")
     }
 }

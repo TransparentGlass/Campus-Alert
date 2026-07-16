@@ -67,7 +67,8 @@ class LoginRepositoryImpl(
     ): Result<String> {
         return try {
             val result = auth.createUserWithEmailAndPassword(email, password).await()
-            val uid = result.user?.uid ?: return Result.failure(Exception("Sign up failed - no UID"))
+            val uid =
+                result.user?.uid ?: return Result.failure(Exception("Sign up failed - no UID"))
             val user = UserProfile.Teacher(email, schoolID = "SchoolID", uid)
             firestore.addUserToDB(user = user, phoneNumber = "09XXXXXXXX", uid)
             Result.success(uid)
