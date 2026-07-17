@@ -10,7 +10,6 @@ import org.junit.Test
  * These will fail because HoldTimer doesn't have these features yet.
  */
 class HoldTimerTest {
-
     // --- Initial State ---
 
     @Test

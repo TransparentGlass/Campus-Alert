@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -36,81 +37,23 @@ import com.aj.campusalert.login.LoginRepositoryImpl
 import com.aj.campusalert.login.LoginScreen
 import com.aj.campusalert.login.LoginViewModelFactory
 import com.aj.campusalert.ui.components.HoldToActivateButton
+import com.aj.campusalert.ui.components.HoldToActivateButtonConfig
 import com.aj.campusalert.ui.theme.CampusAlertTheme
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+
+private const val SCHOOL_ID = "School 123"
+private const val TAG = "PanicButton"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
         checkAndRequestNotificationPerms()
-
         setContent {
             CampusAlertTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    val lockdownVM: LockdownViewModel =
-                        viewModel(
-                            factory =
-                                LockdownViewModelFactory(
-                                    LockdownRepositoryImpl(LocalContext.current),
-                                ),
-                        )
-                    val loginVM: com.aj.campusalert.login.LoginViewModel =
-                        viewModel(
-                            factory = LoginViewModelFactory(LoginRepositoryImpl(LocalContext.current)),
-                        )
-                    var isLoggedIn by remember { mutableStateOf(false) }
-                    val lockdownState by lockdownVM.isLockdownActive.collectAsState()
-                    val coroutineScope = rememberCoroutineScope()
-
-                    if (isLoggedIn) {
-                        if (lockdownState) {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .fillMaxSize()
-                                        .padding(innerPadding),
-                                contentAlignment = Alignment.BottomCenter,
-                            ) {
-                                LockdownScreen(modifier = Modifier.padding(20.dp))
-                            }
-                        } else {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .fillMaxSize()
-                                        .padding(innerPadding),
-                                contentAlignment = Alignment.BottomCenter,
-                            ) {
-                                HoldToActivateButton(
-                                    title = "Emergency Alert",
-                                    description = "Hold to notify campus security",
-                                    color = MaterialTheme.colorScheme.primary,
-                                    centerText = "HOLD",
-                                    durationMs = 3000L,
-                                    onHoldStart = {
-                                        Log.d("PanicButton", "Hold started")
-                                    },
-                                    onHoldCancel = {
-                                        Log.d("PanicButton", "Hold cancelled")
-                                    },
-                                    onComplete = {
-                                        coroutineScope.launch {
-                                            val success = lockdownVM.triggerStatus("School 123", true)
-                                            Log.d("PanicButton", if (success) "Alert sent" else "Failed")
-                                        }
-                                    },
-                                    modifier = Modifier.padding(bottom = 20.dp),
-                                )
-                            }
-                        }
-                    } else {
-                        LoginScreen(
-                            viewModel = loginVM,
-                            onLoginSuccess = { isLoggedIn = true },
-                        )
-                    }
+                    MainScreen(innerPadding = innerPadding)
                 }
             }
         }
@@ -138,7 +81,6 @@ class MainActivity : ComponentActivity() {
                 this,
                 Manifest.permission.POST_NOTIFICATIONS,
             ) -> {
-                // TODO: Show rationale UI
                 requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
 
@@ -151,8 +93,90 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// Login functionality moved to login/ package with MVVM architecture
-// See: com.aj.campusalert.login.LoginScreen, LoginViewModel, LoginRepository
+@Composable
+private fun MainScreen(innerPadding: PaddingValues) {
+    val lockdownVM: LockdownViewModel =
+        viewModel(
+            factory =
+                LockdownViewModelFactory(
+                    LockdownRepositoryImpl(LocalContext.current),
+                ),
+        )
+    val loginVM: com.aj.campusalert.login.LoginViewModel =
+        viewModel(
+            factory = LoginViewModelFactory(LoginRepositoryImpl(LocalContext.current)),
+        )
+    var isLoggedIn by remember { mutableStateOf(false) }
+    val lockdownState by lockdownVM.isLockdownActive.collectAsState()
+    val coroutineScope = rememberCoroutineScope()
+
+    if (isLoggedIn) {
+        LoggedInContent(
+            lockdownState = lockdownState,
+            innerPadding = innerPadding,
+            lockdownVM = lockdownVM,
+            coroutineScope = coroutineScope,
+        )
+    } else {
+        LoginScreen(
+            viewModel = loginVM,
+            onLoginSuccess = { isLoggedIn = true },
+        )
+    }
+}
+
+@Composable
+private fun LoggedInContent(
+    lockdownState: Boolean,
+    innerPadding: PaddingValues,
+    lockdownVM: LockdownViewModel,
+    coroutineScope: CoroutineScope,
+) {
+    if (lockdownState) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            LockdownScreen(modifier = Modifier.padding(20.dp))
+        }
+    } else {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            HoldToActivateButton(
+                config =
+                    HoldToActivateButtonConfig(
+                        title = "Emergency Alert",
+                        description = "Hold to notify campus security",
+                        color = MaterialTheme.colorScheme.primary,
+                        centerText = "HOLD",
+                        durationMs = 3000L,
+                        size = 200.dp,
+                    ),
+                onHoldStart = {
+                    Log.d(TAG, "Hold started")
+                },
+                onHoldCancel = {
+                    Log.d(TAG, "Hold cancelled")
+                },
+                onComplete = {
+                    coroutineScope.launch {
+                        val success = lockdownVM.triggerStatus(SCHOOL_ID, true)
+                        Log.d(TAG, if (success) "Alert sent" else "Failed")
+                    }
+                },
+                modifier = Modifier.padding(bottom = 20.dp),
+            )
+        }
+    }
+}
 
 @Composable
 fun LockdownScreen(modifier: Modifier = Modifier) {
@@ -178,12 +202,9 @@ fun LockdownScreen(modifier: Modifier = Modifier) {
         } else {
             Text("✅ System clear")
         }
-        DeactivateLockdown(viewModel, "School 123")
+        DeactivateLockdown(viewModel, SCHOOL_ID)
     }
 }
-
-// TODO: School Id is initialized in login
-// TODO: Admin dashboard
 
 @Composable
 fun DeactivateLockdown(
