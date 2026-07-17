@@ -11,7 +11,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
-import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
 
@@ -42,20 +41,6 @@ class LoginRepositoryImpl(
             Result.failure(Exception("Invalid email or password format"))
         } catch (e: FirebaseAuthInvalidUserException) {
             Result.failure(Exception("No account found with that email"))
-        } catch (e: FirebaseFirestoreException) {
-            when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
-                    Result.failure(Exception("Permission denied in the database"))
-                }
-
-                FirebaseFirestoreException.Code.UNAVAILABLE -> {
-                    Result.failure(Exception("Login failed — check your connection and try again"))
-                }
-
-                else -> {
-                    Result.failure(Exception("Something went wrong in the database"))
-                }
-            }
         } catch (e: Exception) {
             Result.failure(Exception(e.message))
         }
@@ -70,26 +55,18 @@ class LoginRepositoryImpl(
             val uid =
                 result.user?.uid ?: return Result.failure(Exception("Sign up failed - no UID"))
             val user = UserProfile.Teacher(email, schoolID = "SchoolID", uid)
-            firestore.addUserToDB(user = user, phoneNumber = "09XXXXXXXX", uid)
+            val firestoreResult =
+                firestore.addUserToDB(user = user, phoneNumber = "09XXXXXXXX", uid)
+
+            if (firestoreResult.isFailure) {
+                auth.currentUser?.delete()?.await()
+                return firestoreResult
+            }
             Result.success(uid)
         } catch (e: FirebaseAuthUserCollisionException) {
             Result.failure(Exception("An account already exists with this email"))
         } catch (e: IllegalArgumentException) {
             Result.failure(Exception("Invalid email or weak password"))
-        } catch (e: FirebaseFirestoreException) {
-            when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
-                    Result.failure(Exception("Permission denied in the database"))
-                }
-
-                FirebaseFirestoreException.Code.UNAVAILABLE -> {
-                    Result.failure(Exception("Login failed — check your connection and try again"))
-                }
-
-                else -> {
-                    Result.failure(Exception("Something went wrong in the database"))
-                }
-            }
         } catch (e: Exception) {
             Result.failure(Exception(e.message))
         }

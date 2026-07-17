@@ -1,7 +1,7 @@
 package com.aj.campusalert.data
 
-import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.tasks.await
 
@@ -13,24 +13,42 @@ class FirestoreRepositoryImpl(
         phoneNumber: String,
         uid: String,
     ): Result<String> {
-        val fcmToken = getFcmToken().getOrNull()
-        val data = user.toMap(fcmToken, phoneNumber)
-        val collectionName = if (user is UserProfile.Student) "student" else "teacher"
+        return try {
+            val fcmToken = getFcmToken().getOrNull()
+            val data = user.toMap(fcmToken, phoneNumber)
+            val collectionName = if (user is UserProfile.Student) "student" else "teacher"
+            firestore
+                .collection(FirestoreFields.COLLECTION.SCHOOL)
+                .document(user.mySchoolID)
+                .collection(collectionName)
+                .document(uid)
+                .set(data)
+                .await()
+            return Result.success("Successfully added to the database")
+        } catch (e: FirebaseFirestoreException) {
+            when (e.code) {
+                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
+                    Result.failure(Exception("Permission denied in the database"))
+                }
 
-        firestore
-            .collection(FirestoreFields.COLLECTION.SCHOOL)
-            .document(user.mySchoolID)
-            .collection(collectionName)
-            .document(uid)
-            .set(data)
-            .await()
+                FirebaseFirestoreException.Code.UNAVAILABLE -> {
+                    Result.failure(Exception("Login failed — check your connection and try again"))
+                }
 
-        return Result.success("Successfully added to the database")
+                else -> {
+                    Result.failure(Exception("Something went wrong in the database"))
+                }
+            }
+        }
     }
 
     override suspend fun getFcmToken(): Result<String> {
-        val result = FirebaseMessaging.getInstance().token.await()
-        return Result.success(result)
+        return try {
+            val result = FirebaseMessaging.getInstance().token.await()
+            Result.success(result)
+        } catch (e: Exception) {
+            return Result.failure(Exception("Failed to get FCM token"))
+        }
     }
 
     override suspend fun updateFcmToken(
@@ -40,85 +58,47 @@ class FirestoreRepositoryImpl(
     ): Result<String> {
         val collectionPath = if (user is UserProfile.Student) "student" else "teacher"
         val schoolID = user.mySchoolID
+        return try {
+            firestore
+                .collection(FirestoreFields.COLLECTION.SCHOOL)
+                .document(schoolID)
+                .collection(collectionPath)
+                .document(uid)
+                .update(
+                    mapOf(FirestoreFields.FCM_TOKEN to fcmToken),
+                ).await()
 
-        firestore
-            .collection(FirestoreFields.COLLECTION.SCHOOL)
-            .document(schoolID)
-            .collection(collectionPath)
-            .document(uid)
-            .update(
-                mapOf(FirestoreFields.FCM_TOKEN to fcmToken),
-            ).await()
+            Result.success("Updated")
+        } catch (e: FirebaseFirestoreException) {
+            when (e.code) {
+                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
+                    Result.failure(Exception("Permission denied in the database"))
+                }
 
-        return Result.success("Updated")
-    }
-}
+                FirebaseFirestoreException.Code.UNAVAILABLE -> {
+                    Result.failure(Exception("Login failed — check your connection and try again"))
+                }
 
-sealed class UserProfile {
-    abstract val mySchoolID: String
-
-    abstract fun toMap(
-        fcmToken: String?,
-        phoneNumber: String,
-    ): Map<String, Any?>
-
-    data class Student(
-        val name: String,
-        val schoolID: String,
-    ) : UserProfile() {
-        override val mySchoolID = schoolID
-
-        override fun toMap(
-            fcmToken: String?,
-            phoneNumber: String,
-        ) = mapOf(
-            FirestoreFields.NAME to name,
-            FirestoreFields.FCM_TOKEN to fcmToken,
-            FirestoreFields.PHONE_NUMBER to phoneNumber,
-            FirestoreFields.LAST_STATUS to "",
-            FirestoreFields.LAST_STATUS_LOCATION to "",
-            FirestoreFields.LAST_STATUS_AT to FieldValue.serverTimestamp(),
-        )
+                else -> {
+                    Result.failure(Exception("Something went wrong in the database"))
+                }
+            }
+        }
     }
 
-    // WARNING!! For the prototype, by default, the teacher gains trigger access.
-    // TODO: Add switch for administrators to switch canTrigger boolean value
-    data class Teacher(
-        val name: String,
-        val schoolID: String,
-        val uid: String,
-    ) : UserProfile() {
-        override val mySchoolID = schoolID
+    object FirestoreFields {
+        const val FCM_TOKEN = "fcmToken"
+        const val PHONE_NUMBER = "phoneNumber"
+        const val NAME = "name"
+        const val LAST_STATUS = "lastStatus"
+        const val LAST_STATUS_LOCATION = "lastStatusLocation"
+        const val LAST_STATUS_AT = "lastStatusAt"
+        const val UID = "uid"
+        const val CAN_TRIGGER = "canTrigger"
+        const val CREATED_AT = "createdAt"
 
-        override fun toMap(
-            fcmToken: String?,
-            phoneNumber: String,
-        ) = mapOf(
-            FirestoreFields.UID to uid,
-            FirestoreFields.NAME to name,
-            FirestoreFields.FCM_TOKEN to fcmToken,
-            FirestoreFields.PHONE_NUMBER to phoneNumber,
-            FirestoreFields.CAN_TRIGGER to true,
-            FirestoreFields.CREATED_AT to FieldValue.serverTimestamp(),
-            FirestoreFields.LAST_STATUS to "",
-            FirestoreFields.LAST_STATUS_LOCATION to "",
-            FirestoreFields.LAST_STATUS_AT to FieldValue.serverTimestamp(),
-        )
-    }
-}
-
-object FirestoreFields {
-    const val FCM_TOKEN = "fcmToken"
-    const val PHONE_NUMBER = "phoneNumber"
-    const val NAME = "name"
-    const val LAST_STATUS = "lastStatus"
-    const val LAST_STATUS_LOCATION = "lastStatusLocation"
-    const val LAST_STATUS_AT = "lastStatusAt"
-    const val UID = "uid"
-    const val CAN_TRIGGER = "canTrigger"
-    const val CREATED_AT = "createdAt"
-
-    object COLLECTION {
-        const val SCHOOL = "schools"
+        object COLLECTION {
+            const val SCHOOL = "schools"
+        }
     }
 }
