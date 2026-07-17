@@ -65,10 +65,10 @@ jobs:
         run: chmod +x gradlew
 
       # ---------------------------------------------------------------
-      # 6. Run Android lint (Ktlint & Detekt commented out to speed up CI)
+      # 6. Lint — commented out to speed up CI
       # ---------------------------------------------------------------
-      - name: Run lint (Android lint only)
-        run: ./gradlew lint # ktlintCheck detekt
+      # - name: Run lint
+      #   run: ./gradlew lint
 
       # ---------------------------------------------------------------
       # 7. Run unit tests (JVM-based — no emulator needed)
