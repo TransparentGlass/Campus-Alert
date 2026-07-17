@@ -138,7 +138,7 @@ private fun LoggedInContent(
                 Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-            contentAlignment = Alignment.BottomCenter,
+            contentAlignment = Alignment.Center,
         ) {
             LockdownScreen(modifier = Modifier.padding(20.dp))
         }
@@ -148,7 +148,7 @@ private fun LoggedInContent(
                 Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-            contentAlignment = Alignment.BottomCenter,
+            contentAlignment = Alignment.Center,
         ) {
             HoldToActivateButton(
                 config =
