@@ -1,5 +1,7 @@
 package com.aj.campusalert.data
 
+import android.util.Log
+import com.google.firebase.FirebaseException
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.messaging.FirebaseMessaging
@@ -42,14 +44,14 @@ class FirestoreRepositoryImpl(
         }
     }
 
-    override suspend fun getFcmToken(): Result<String> {
-        return try {
+    override suspend fun getFcmToken(): Result<String> =
+        try {
             val result = FirebaseMessaging.getInstance().token.await()
             Result.success(result)
-        } catch (e: Exception) {
-            return Result.failure(Exception("Failed to get FCM token"))
+        } catch (e: FirebaseException) {
+            Log.e("AuthRepository", "Failed to fetch FCM token", e)
+            Result.failure(e)
         }
-    }
 
     override suspend fun updateFcmToken(
         user: UserProfile,

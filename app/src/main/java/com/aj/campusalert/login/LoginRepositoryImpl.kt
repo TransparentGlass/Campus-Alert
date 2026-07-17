@@ -1,7 +1,6 @@
 package com.aj.campusalert.login
 
 import android.content.Context
-import android.util.Log
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
@@ -31,17 +30,14 @@ class LoginRepositoryImpl(
         return try {
             val result = auth.signInWithEmailAndPassword(email, password).await()
             val uid = result.user?.uid ?: return Result.failure(Exception("Login failed - no UID"))
+
             // TODO: Add update to the database when success
             // TODO: Implement school id, and Student or Teacher role in the register procedure
             // Default role teacher; Multiple roles yet to be implemented
             val fcmToken = firestore.getFcmToken().getOrNull()
             val user = UserProfile.Teacher(name = email, schoolID = "SchoolID", uid)
 
-            // Log if update fails
-            val fcmUpdate = firestore.updateFcmToken(user, uid, fcmToken)
-            if (fcmUpdate.isFailure) {
-                Log.w("LoginRepositoryImpl", "Failed to update FCM token")
-            }
+            firestore.updateFcmToken(user, uid, fcmToken)
             Result.success(uid)
         } catch (e: FirebaseAuthInvalidCredentialsException) {
             Result.failure(Exception("Invalid email or password format"))
@@ -66,9 +62,10 @@ class LoginRepositoryImpl(
 
             if (firestoreResult.isFailure) {
                 auth.currentUser?.delete()?.await()
-                return firestoreResult
+                firestoreResult
+            } else {
+                Result.success(uid)
             }
-            Result.success(uid)
         } catch (e: FirebaseAuthUserCollisionException) {
             Result.failure(Exception("An account already exists with this email"))
         } catch (e: IllegalArgumentException) {
