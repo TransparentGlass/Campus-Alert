@@ -44,6 +44,34 @@ class FirestoreRepositoryImpl(
         }
     }
 
+    override suspend fun addUserToSchoolMap(
+        uid: String,
+        schoolID: String,
+    ): Result<String> =
+        try {
+            firestore
+                .collection(FirestoreFields.COLLECTION.SCHOOL_MAP)
+                .document(uid)
+                .set(mapOf(FirestoreFields.SCHOOL_ID to schoolID))
+                .await()
+
+            Result.success("WOW!")
+        } catch (e: FirebaseFirestoreException) {
+            when (e.code) {
+                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
+                    Result.failure(Exception("Permission denied in the database"))
+                }
+
+                FirebaseFirestoreException.Code.UNAVAILABLE -> {
+                    Result.failure(Exception("Login failed — check your connection and try again"))
+                }
+
+                else -> {
+                    Result.failure(Exception("Something went wrong in the database"))
+                }
+            }
+        }
+
     override suspend fun getFcmToken(): Result<String> =
         try {
             val result = FirebaseMessaging.getInstance().token.await()
@@ -98,9 +126,11 @@ class FirestoreRepositoryImpl(
         const val UID = "uid"
         const val CAN_TRIGGER = "canTrigger"
         const val CREATED_AT = "createdAt"
+        const val SCHOOL_ID = "schoolID"
 
         object COLLECTION {
             const val SCHOOL = "schools"
+            const val SCHOOL_MAP = "userSchoolMap"
         }
     }
 }

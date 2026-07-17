@@ -58,10 +58,14 @@ class LoginRepositoryImpl(
             val user = UserProfile.Teacher(email, schoolID = "SchoolID", uid)
             val firestoreResult =
                 firestore.addUserToDB(user = user, phoneNumber = "09XXXXXXXX", uid)
+            val firestoreSchoolMapResult = firestore.addUserToSchoolMap(uid, "SchoolID")
 
             if (firestoreResult.isFailure) {
                 auth.currentUser?.delete()?.await()
                 firestoreResult
+            } else if (firestoreSchoolMapResult.isFailure) {
+                auth.currentUser?.delete()?.await()
+                firestoreSchoolMapResult
             } else {
                 Result.success(uid)
             }

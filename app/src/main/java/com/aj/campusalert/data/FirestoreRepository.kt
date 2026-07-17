@@ -18,4 +18,9 @@ interface FirestoreRepository {
         uid: String,
         fcmToken: String?,
     ): Result<String>
+
+    suspend fun addUserToSchoolMap(
+        uid: String,
+        schoolID: String,
+    ): Result<String>
 }
