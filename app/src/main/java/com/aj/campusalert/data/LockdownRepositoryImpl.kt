@@ -57,16 +57,12 @@ class LockdownRepositoryImpl(
                 val json =
                     when (lockdown) {
                         true -> {
-                            """{"schoolID":"$schoolID", 
-                            |"type" : "LOCKDOWN"
-                            |}
+                            """{ "type" : "LOCKDOWN"}
                             """.trimMargin()
                         }
 
                         false -> {
-                            """{"schoolID":"$schoolID", 
-                            |"type" : "ALL_CLEAR"
-                            |}
+                            """{ "type" : "ALL_CLEAR" }
                             """.trimMargin()
                         }
                     }

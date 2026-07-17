@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.aj.campusalert.data.FirestoreRepositoryImpl
 import com.aj.campusalert.login.LoginRepositoryImpl
 import com.aj.campusalert.login.LoginScreen
 import com.aj.campusalert.login.LoginViewModelFactory
@@ -205,7 +206,7 @@ fun PanicButtonScreen(modifier: Modifier = Modifier) {
                                                     if (elapsed >= holdDurationMs) {
                                                         val success =
                                                             viewModel.triggerStatus(
-                                                                "School 123",
+                                                                FirestoreRepositoryImpl.FirestoreFields.SCHOOL_ID,
                                                                 true,
                                                             )
                                                         triggerState =
