@@ -1,6 +1,7 @@
 package com.aj.campusalert.login
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
@@ -35,7 +36,12 @@ class LoginRepositoryImpl(
             // Default role teacher; Multiple roles yet to be implemented
             val fcmToken = firestore.getFcmToken().getOrNull()
             val user = UserProfile.Teacher(name = email, schoolID = "SchoolID", uid)
-            firestore.updateFcmToken(user, uid, fcmToken)
+
+            // Log if update fails
+            val fcmUpdate = firestore.updateFcmToken(user, uid, fcmToken)
+            if (fcmUpdate.isFailure) {
+                Log.w("LoginRepositoryImpl", "Failed to update FCM token")
+            }
             Result.success(uid)
         } catch (e: FirebaseAuthInvalidCredentialsException) {
             Result.failure(Exception("Invalid email or password format"))
