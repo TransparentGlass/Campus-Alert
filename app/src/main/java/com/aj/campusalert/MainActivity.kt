@@ -67,15 +67,21 @@ class MainActivity : ComponentActivity() {
                     if (isLoggedIn) {
                         if (lockdownState) {
                             Box(
-                                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .padding(innerPadding),
                                 contentAlignment = Alignment.BottomCenter,
                             ) {
                                 LockdownScreen(modifier = Modifier.padding(20.dp))
                             }
                         } else {
                             Box(
-                                modifier = Modifier.fillMaxSize().padding(innerPadding),
-                                contentAlignment = Alignment.Center,
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .padding(innerPadding),
+                                contentAlignment = Alignment.BottomCenter,
                             ) {
                                 HoldToActivateButton(
                                     title = "Emergency Alert",
@@ -160,7 +166,10 @@ fun LockdownScreen(modifier: Modifier = Modifier) {
     val isLockdown by viewModel.isLockdownActive.collectAsState()
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(8.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp, alignment = Alignment.CenterVertically),
     ) {

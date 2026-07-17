@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
+import com.aj.campusalert.data.FirestoreRepository
+import com.aj.campusalert.data.FirestoreRepositoryImpl
+import com.aj.campusalert.data.UserProfile
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
@@ -16,6 +19,7 @@ private val Context.loginDataStore by preferencesDataStore(name = "login_prefs")
 class LoginRepositoryImpl(
     private val context: Context,
     private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
+    private val firestore: FirestoreRepository = FirestoreRepositoryImpl(),
 ) : LoginRepository {
     private val rememberMeKey = booleanPreferencesKey("remember_me")
 
@@ -26,13 +30,21 @@ class LoginRepositoryImpl(
         return try {
             val result = auth.signInWithEmailAndPassword(email, password).await()
             val uid = result.user?.uid ?: return Result.failure(Exception("Login failed - no UID"))
+
+            // TODO: Add update to the database when success
+            // TODO: Implement school id, and Student or Teacher role in the register procedure
+            // Default role teacher; Multiple roles yet to be implemented
+            val fcmToken = firestore.getFcmToken().getOrNull()
+            val user = UserProfile.Teacher(name = email, schoolID = "SchoolID", uid)
+
+            firestore.updateFcmToken(user, uid, fcmToken)
             Result.success(uid)
         } catch (e: FirebaseAuthInvalidCredentialsException) {
             Result.failure(Exception("Invalid email or password format"))
         } catch (e: FirebaseAuthInvalidUserException) {
             Result.failure(Exception("No account found with that email"))
         } catch (e: Exception) {
-            Result.failure(Exception("Login failed — check your connection and try again"))
+            Result.failure(Exception(e.message))
         }
     }
 
@@ -42,14 +54,24 @@ class LoginRepositoryImpl(
     ): Result<String> {
         return try {
             val result = auth.createUserWithEmailAndPassword(email, password).await()
-            val uid = result.user?.uid ?: return Result.failure(Exception("Sign up failed - no UID"))
-            Result.success(uid)
+            val uid =
+                result.user?.uid ?: return Result.failure(Exception("Sign up failed - no UID"))
+            val user = UserProfile.Teacher(email, schoolID = "SchoolID", uid)
+            val firestoreResult =
+                firestore.addUserToDB(user = user, phoneNumber = "09XXXXXXXX", uid)
+
+            if (firestoreResult.isFailure) {
+                auth.currentUser?.delete()?.await()
+                firestoreResult
+            } else {
+                Result.success(uid)
+            }
         } catch (e: FirebaseAuthUserCollisionException) {
             Result.failure(Exception("An account already exists with this email"))
         } catch (e: IllegalArgumentException) {
             Result.failure(Exception("Invalid email or weak password"))
         } catch (e: Exception) {
-            Result.failure(Exception("Sign up failed — check your connection and try again"))
+            Result.failure(Exception(e.message))
         }
     }
 

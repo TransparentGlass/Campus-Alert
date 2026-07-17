@@ -62,6 +62,7 @@ class LockdownRepositoryImpl(
                             |}
                             """.trimMargin()
                         }
+
                         false -> {
                             """{"schoolID":"$schoolID", 
                             |"type" : "ALL_CLEAR"

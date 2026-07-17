@@ -1,20 +1,15 @@
-root = true
-
-# =============================================================================
-# EditorConfig — Campus Alert
-# Also configures ktlint (via ktlint 1.5.0+ EditorConfig support).
-# See: https://pinterest.github.io/ktlint/latest/install/editorconfig/
-# =============================================================================
-
-[*]
-charset = utf-8
-end_of_line = lf
-insert_final_newline = true
-indent_style = space
-indent_size = 4
-trim_trailing_whitespace = true
-max_line_length = 140
-
 [*.{kt,kts}]
-# Allow Composable functions (e.g. LoginScreen, PanicButtonScreen) to use PascalCase
+# Use the official ktlint code style for stricter defaults
+ktlint_code_style = ktlint_official
+
+# Allow Composable functions to use PascalCase
 ktlint_function_naming_ignore_when_annotated_with = Composable
+
+# Auto-fix trailing commas (this clears most of the "tedious" errors)
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+
+# Ensure parameter wrapping matches CI requirements
+ktlint_standard_parameter-list-wrapping = enabled
+ktlint_standard_trailing-comma-on-declaration-site = enabled
+ktlint_standard_trailing-comma-on-call-site = enabled
