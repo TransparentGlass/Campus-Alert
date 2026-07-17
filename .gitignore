@@ -1,6 +1,7 @@
 # Built artifacts and Gradle
 .gradle/
 /build/
+.kotlin/
 /captures/
 .externalNativeBuild/
 .cxx/
