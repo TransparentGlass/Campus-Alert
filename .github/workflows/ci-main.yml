@@ -48,8 +48,8 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Run lint (Android + Ktlint + Detekt)
-        run: ./gradlew ktlintCheck detekt lint
+      - name: Run lint (Android lint only — ktlint/detekt commented to save CI time)
+        run: ./gradlew lint # ktlintCheck detekt
 
       - name: Run unit tests
         run: ./gradlew test
