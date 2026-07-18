@@ -51,14 +51,24 @@ class LoginRepositoryImpl(
     override suspend fun signUp(
         email: String,
         password: String,
+        firstName: String,
+        lastName: String,
+        schoolId: String,
+        phoneNumber: String,
+        role: UserRole,
     ): Result<String> {
         return try {
             val result = auth.createUserWithEmailAndPassword(email, password).await()
             val uid =
                 result.user?.uid ?: return Result.failure(Exception("Sign up failed - no UID"))
-            val user = UserProfile.Teacher(email, schoolID = "SchoolID", uid)
+            val name = "$firstName $lastName"
+            val user: UserProfile =
+                when (role) {
+                    UserRole.TEACHER -> UserProfile.Teacher(name = name, schoolID = schoolId, uid = uid)
+                    UserRole.STUDENT -> UserProfile.Student(name = name, schoolID = schoolId)
+                }
             val firestoreResult =
-                firestore.addUserToDB(user = user, phoneNumber = "09XXXXXXXX", uid)
+                firestore.addUserToDB(user = user, phoneNumber = phoneNumber, uid = uid)
 
             if (firestoreResult.isFailure) {
                 auth.currentUser?.delete()?.await()
@@ -90,4 +100,7 @@ class LoginRepositoryImpl(
     }
 
     override suspend fun getRememberMe(): Boolean = context.loginDataStore.data.first()[rememberMeKey] ?: false
+
+    override suspend fun searchSchools(query: String): Result<List<School>> =
+        firestore.searchSchools(query)
 }
