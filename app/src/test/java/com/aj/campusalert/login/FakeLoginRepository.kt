@@ -14,6 +14,11 @@ class FakeLoginRepository : LoginRepository {
     var lastSignInPassword: String? = null
     var lastSignUpEmail: String? = null
     var lastSignUpPassword: String? = null
+    var lastSignUpFirstName: String? = null
+    var lastSignUpLastName: String? = null
+    var lastSignUpSchoolId: String? = null
+    var lastSignUpPhoneNumber: String? = null
+    var lastSignUpRole: UserRole? = null
     var lastForgotPasswordEmail: String? = null
 
     override suspend fun signIn(
@@ -28,9 +33,19 @@ class FakeLoginRepository : LoginRepository {
     override suspend fun signUp(
         email: String,
         password: String,
+        firstName: String,
+        lastName: String,
+        schoolId: String,
+        phoneNumber: String,
+        role: UserRole,
     ): Result<String> {
         lastSignUpEmail = email
         lastSignUpPassword = password
+        lastSignUpFirstName = firstName
+        lastSignUpLastName = lastName
+        lastSignUpSchoolId = schoolId
+        lastSignUpPhoneNumber = phoneNumber
+        lastSignUpRole = role
         return signUpResult
     }
 
@@ -44,4 +59,12 @@ class FakeLoginRepository : LoginRepository {
     }
 
     override suspend fun getRememberMe(): Boolean = getRememberMeResult
+
+    var searchSchoolsResult: Result<List<School>> = Result.success(emptyList())
+    var lastSearchSchoolsQuery: String? = null
+
+    override suspend fun searchSchools(query: String): Result<List<School>> {
+        lastSearchSchoolsQuery = query
+        return searchSchoolsResult
+    }
 }

@@ -7,7 +7,6 @@ import org.junit.Test
 
 /**
  * RED Phase — Tests for LoginFormValidation.
- * These will fail because LoginFormValidation doesn't exist yet.
  */
 class LoginFormValidationTest {
     // --- Email Validation ---
@@ -121,5 +120,71 @@ class LoginFormValidationTest {
     fun `validateConfirmPassword returns error when confirm is empty`() {
         val error = LoginFormValidation.validateConfirmPassword("Password1", "")
         assertNotNull("Empty confirm password should produce an error", error)
+    }
+
+    // --- First Name Validation ---
+
+    @Test
+    fun `validateFirstName returns null for non-empty first name`() {
+        val error = LoginFormValidation.validateFirstName("John")
+        assertNull("Non-empty first name should produce no error", error)
+    }
+
+    @Test
+    fun `validateFirstName returns error for empty first name`() {
+        val error = LoginFormValidation.validateFirstName("")
+        assertNotNull("Empty first name should produce an error", error)
+        assertEquals("First name is required", error)
+    }
+
+    @Test
+    fun `validateFirstName returns error for blank first name`() {
+        val error = LoginFormValidation.validateFirstName("   ")
+        assertNotNull("Blank first name should produce an error", error)
+    }
+
+    // --- Last Name Validation ---
+
+    @Test
+    fun `validateLastName returns null for non-empty last name`() {
+        val error = LoginFormValidation.validateLastName("Doe")
+        assertNull("Non-empty last name should produce no error", error)
+    }
+
+    @Test
+    fun `validateLastName returns error for empty last name`() {
+        val error = LoginFormValidation.validateLastName("")
+        assertNotNull("Empty last name should produce an error", error)
+        assertEquals("Last name is required", error)
+    }
+
+    // --- School ID Validation ---
+
+    @Test
+    fun `validateSchoolId returns null for non-empty school ID`() {
+        val error = LoginFormValidation.validateSchoolId("SCH-001")
+        assertNull("Non-empty school ID should produce no error", error)
+    }
+
+    @Test
+    fun `validateSchoolId returns error for empty school ID`() {
+        val error = LoginFormValidation.validateSchoolId("")
+        assertNotNull("Empty school ID should produce an error", error)
+        assertEquals("School ID is required", error)
+    }
+
+    // --- Phone Number Validation ---
+
+    @Test
+    fun `validatePhoneNumber returns null for non-empty phone number`() {
+        val error = LoginFormValidation.validatePhoneNumber("09123456789")
+        assertNull("Non-empty phone number should produce no error", error)
+    }
+
+    @Test
+    fun `validatePhoneNumber returns error for empty phone number`() {
+        val error = LoginFormValidation.validatePhoneNumber("")
+        assertNotNull("Empty phone number should produce an error", error)
+        assertEquals("Phone number is required", error)
     }
 }
