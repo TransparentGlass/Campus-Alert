@@ -1,7 +1,14 @@
 package com.aj.campusalert.services
 
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
 import android.util.Log
-import com.aj.campusalert.LockdownRepositoryImpl
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.aj.campusalert.MainActivity
+import com.aj.campusalert.notifications.NotificationData
+import com.aj.campusalert.notifications.createNotificationData
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import kotlinx.coroutines.CoroutineScope
@@ -9,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import com.aj.campusalert.LockdownRepositoryImpl
 
 class MyFirebaseMessagingService : FirebaseMessagingService() {
     // A structured scope tied to the service's lifecycle, backed by a SupervisorJob
@@ -35,6 +43,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
                     Log.d(TAG, "Lockdown status received: ACTIVE")
                     repository.setLockdownActive(true)
                 }
+                showNotification(type, applicationContext)
             }
 
             "ALL_CLEAR" -> {
@@ -42,12 +51,46 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
                     Log.d(TAG, "Lockdown status received: All Clear")
                     repository.setLockdownActive(false)
                 }
+                showNotification(type, applicationContext)
             }
 
             else -> {
                 Log.w(TAG, "Unknown lockdown status: $type")
             }
         }
+    }
+
+    private fun showNotification(type: String, context: Context) {
+        val data = createNotificationData(type)
+        val builder = buildNotification(data, context)
+        val notificationManager = NotificationManagerCompat.from(context)
+        notificationManager.notify(LOCKDOWN_NOTIFICATION_ID, builder.build())
+    }
+
+    private fun buildNotification(data: NotificationData, context: Context): NotificationCompat.Builder {
+        val pendingIntent = createPendingIntent(context)
+
+        return NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(data.smallIconResId)
+            .setContentTitle(data.title)
+            .setContentText(data.body)
+            .setPriority(data.priority)
+            .setOngoing(data.isOngoing)
+            .setVibrate(data.vibrationPattern)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(data.autoCancel)
+    }
+
+    private fun createPendingIntent(context: Context): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        return PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     override fun onDestroy() {
@@ -58,5 +101,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     companion object {
         private const val TAG = "MyFirebaseMsgService"
+        private const val CHANNEL_ID = "lockdown_alerts"
+        private const val LOCKDOWN_NOTIFICATION_ID = 1001
     }
 }
