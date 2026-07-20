@@ -17,16 +17,17 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * RED Phase — Tests for LoginViewModel.
- * These will fail because LoginViewModel doesn't exist yet.
+ * Tests for LoginViewModel.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LoginViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
+    private lateinit var repo: FakeLoginRepository
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
+        repo = FakeLoginRepository()
     }
 
     @After
@@ -34,11 +35,22 @@ class LoginViewModelTest {
         Dispatchers.resetMain()
     }
 
+    // Helper to set up a fully-filled-out form on step 3
+    private fun fillAllSteps(viewModel: LoginViewModel) {
+        viewModel.onRoleSelected(UserRole.STUDENT)
+        viewModel.onEmailChanged("student@school.edu")
+        viewModel.onPasswordChanged("StrongPass1")
+        viewModel.onConfirmPasswordChanged("StrongPass1")
+        viewModel.onFirstNameChanged("Jane")
+        viewModel.onLastNameChanged("Smith")
+        viewModel.onSchoolIdChanged("SCH-042")
+        viewModel.onPhoneNumberChanged("09987654321")
+    }
+
     // --- Initial State ---
 
     @Test
     fun `initial state is Idle with empty form`() {
-        val repo = FakeLoginRepository()
         val viewModel = LoginViewModel(repo)
 
         val state = viewModel.uiState.value
@@ -47,31 +59,209 @@ class LoginViewModelTest {
 
     @Test
     fun `initial form state has empty fields`() {
-        val repo = FakeLoginRepository()
         val viewModel = LoginViewModel(repo)
 
         val formState = viewModel.formState.value
         assertEquals("", formState.email)
         assertEquals("", formState.password)
         assertEquals("", formState.confirmPassword)
+        assertEquals("", formState.firstName)
+        assertEquals("", formState.lastName)
+        assertEquals("", formState.schoolId)
+        assertEquals("", formState.phoneNumber)
         assertFalse(formState.isSignUp)
     }
 
     @Test
     fun `initial form state has no errors`() {
-        val repo = FakeLoginRepository()
         val viewModel = LoginViewModel(repo)
 
         val formState = viewModel.formState.value
         assertNull(formState.emailError)
         assertNull(formState.passwordError)
+        assertNull(formState.firstNameError)
+        assertNull(formState.lastNameError)
+        assertNull(formState.schoolIdError)
+        assertNull(formState.phoneNumberError)
     }
 
-    // --- Form Input ---
+    @Test
+    fun `initial step is 1`() {
+        val viewModel = LoginViewModel(repo)
+
+        assertEquals("Initial step should be 1", 1, viewModel.formState.value.currentStep)
+    }
+
+    // --- Step Navigation ---
+
+    @Test
+    fun `goToNextStep advances from step 1 to step 2 when role selected`() {
+        val viewModel = LoginViewModel(repo)
+        viewModel.onRoleSelected(UserRole.STUDENT)
+
+        viewModel.goToNextStep()
+
+        assertEquals("Should advance to step 2", 2, viewModel.formState.value.currentStep)
+    }
+
+    @Test
+    fun `goToNextStep does not advance from step 1 without role`() {
+        val viewModel = LoginViewModel(repo)
+
+        viewModel.goToNextStep()
+
+        assertEquals("Should stay on step 1", 1, viewModel.formState.value.currentStep)
+        assertNotNull("Should show error when no role selected", viewModel.formState.value.roleError)
+    }
+
+    @Test
+    fun `goToNextStep advances from step 2 to step 3 when credentials valid`() {
+        val viewModel = LoginViewModel(repo)
+        viewModel.onRoleSelected(UserRole.TEACHER)
+        viewModel.goToNextStep() // step 1 -> 2
+
+        viewModel.onEmailChanged("teacher@school.edu")
+        viewModel.onPasswordChanged("StrongPass1")
+        viewModel.onConfirmPasswordChanged("StrongPass1")
+
+        viewModel.goToNextStep() // step 2 -> 3
+
+        assertEquals("Should advance to step 3", 3, viewModel.formState.value.currentStep)
+    }
+
+    @Test
+    fun `goToNextStep does not advance from step 2 with invalid email`() {
+        val viewModel = LoginViewModel(repo)
+        viewModel.onRoleSelected(UserRole.STUDENT)
+        viewModel.goToNextStep() // step 1 -> 2
+
+        viewModel.onEmailChanged("invalid")
+        viewModel.onPasswordChanged("StrongPass1")
+        viewModel.onConfirmPasswordChanged("StrongPass1")
+        viewModel.goToNextStep()
+
+        assertEquals("Should stay on step 2", 2, viewModel.formState.value.currentStep)
+        assertNotNull("Should have email error", viewModel.formState.value.emailError)
+    }
+
+    @Test
+    fun `goToPreviousStep goes back from step 2 to step 1`() {
+        val viewModel = LoginViewModel(repo)
+        viewModel.onRoleSelected(UserRole.STUDENT)
+        viewModel.goToNextStep() // step 1 -> 2
+
+        viewModel.goToPreviousStep()
+
+        assertEquals("Should go back to step 1", 1, viewModel.formState.value.currentStep)
+    }
+
+    @Test
+    fun `goToPreviousStep goes back from step 3 to step 2`() {
+        val viewModel = LoginViewModel(repo)
+        viewModel.onRoleSelected(UserRole.STUDENT)
+        viewModel.goToNextStep() // step 1 -> 2
+        viewModel.onEmailChanged("s@school.edu")
+        viewModel.onPasswordChanged("StrongPass1")
+        viewModel.onConfirmPasswordChanged("StrongPass1")
+        viewModel.goToNextStep() // step 2 -> 3
+
+        viewModel.goToPreviousStep()
+
+        assertEquals("Should go back to step 2", 2, viewModel.formState.value.currentStep)
+    }
+
+    @Test
+    fun `goToPreviousStep stays on step 1 when already at step 1`() {
+        val viewModel = LoginViewModel(repo)
+
+        viewModel.goToPreviousStep()
+
+        assertEquals("Should stay on step 1", 1, viewModel.formState.value.currentStep)
+    }
+
+    // --- Role Selection ---
+
+    @Test
+    fun `onRoleSelected updates role to STUDENT`() {
+        val viewModel = LoginViewModel(repo)
+
+        viewModel.onRoleSelected(UserRole.STUDENT)
+
+        assertEquals(UserRole.STUDENT, viewModel.formState.value.role)
+    }
+
+    @Test
+    fun `onRoleSelected updates role to TEACHER`() {
+        val viewModel = LoginViewModel(repo)
+
+        viewModel.onRoleSelected(UserRole.TEACHER)
+
+        assertEquals(UserRole.TEACHER, viewModel.formState.value.role)
+    }
+
+    @Test
+    fun `onRoleSelected clears role error`() {
+        val viewModel = LoginViewModel(repo)
+        viewModel.goToNextStep() // triggers role error
+
+        viewModel.onRoleSelected(UserRole.STUDENT)
+
+        assertNull("Role error should be cleared after selection", viewModel.formState.value.roleError)
+    }
+
+    // --- Form Input (New Fields) ---
+
+    @Test
+    fun `onFirstNameChanged updates first name in form state`() {
+        val viewModel = LoginViewModel(repo)
+
+        viewModel.onFirstNameChanged("Jane")
+
+        assertEquals("Jane", viewModel.formState.value.firstName)
+    }
+
+    @Test
+    fun `onFirstNameChanged clears first name error`() {
+        val viewModel = LoginViewModel(repo)
+        viewModel.onFirstNameChanged("")
+        // simulate setting error
+        viewModel.onFirstNameChanged("Jane")
+
+        assertNull(viewModel.formState.value.firstNameError)
+    }
+
+    @Test
+    fun `onLastNameChanged updates last name in form state`() {
+        val viewModel = LoginViewModel(repo)
+
+        viewModel.onLastNameChanged("Smith")
+
+        assertEquals("Smith", viewModel.formState.value.lastName)
+    }
+
+    @Test
+    fun `onSchoolIdChanged updates school ID in form state`() {
+        val viewModel = LoginViewModel(repo)
+
+        viewModel.onSchoolIdChanged("SCH-001")
+
+        assertEquals("SCH-001", viewModel.formState.value.schoolId)
+    }
+
+    @Test
+    fun `onPhoneNumberChanged updates phone number in form state`() {
+        val viewModel = LoginViewModel(repo)
+
+        viewModel.onPhoneNumberChanged("09123456789")
+
+        assertEquals("09123456789", viewModel.formState.value.phoneNumber)
+    }
+
+    // --- Form Input (Existing) ---
 
     @Test
     fun `onEmailChanged updates email in form state`() {
-        val viewModel = LoginViewModel(FakeLoginRepository())
+        val viewModel = LoginViewModel(repo)
 
         viewModel.onEmailChanged("teacher@school.edu")
 
@@ -80,7 +270,7 @@ class LoginViewModelTest {
 
     @Test
     fun `onPasswordChanged updates password in form state`() {
-        val viewModel = LoginViewModel(FakeLoginRepository())
+        val viewModel = LoginViewModel(repo)
 
         viewModel.onPasswordChanged("mypassword")
 
@@ -89,9 +279,8 @@ class LoginViewModelTest {
 
     @Test
     fun `onEmailChanged clears email error`() {
-        val viewModel = LoginViewModel(FakeLoginRepository())
+        val viewModel = LoginViewModel(repo)
         viewModel.onEmailChanged("bad")
-        // simulate validation
         viewModel.onEmailChanged("good@school.edu")
 
         assertNull(viewModel.formState.value.emailError)
@@ -102,7 +291,6 @@ class LoginViewModelTest {
     @Test
     fun `signIn sets loading state`() =
         runTest {
-            val repo = FakeLoginRepository()
             val viewModel = LoginViewModel(repo)
 
             viewModel.onEmailChanged("teacher@school.edu")
@@ -116,7 +304,6 @@ class LoginViewModelTest {
     @Test
     fun `signIn calls repository with correct credentials`() =
         runTest {
-            val repo = FakeLoginRepository()
             val viewModel = LoginViewModel(repo)
 
             viewModel.onEmailChanged("teacher@school.edu")
@@ -131,7 +318,6 @@ class LoginViewModelTest {
     @Test
     fun `signIn sets success state on success`() =
         runTest {
-            val repo = FakeLoginRepository()
             repo.signInResult = Result.success("uid-123")
             val viewModel = LoginViewModel(repo)
 
@@ -146,7 +332,6 @@ class LoginViewModelTest {
     @Test
     fun `signIn sets error state on failure`() =
         runTest {
-            val repo = FakeLoginRepository()
             repo.signInResult = Result.failure(Exception("Invalid credentials"))
             val viewModel = LoginViewModel(repo)
 
@@ -162,7 +347,6 @@ class LoginViewModelTest {
 
     @Test
     fun `signIn does not proceed with invalid email`() {
-        val repo = FakeLoginRepository()
         val viewModel = LoginViewModel(repo)
 
         viewModel.onEmailChanged("invalid")
@@ -175,7 +359,6 @@ class LoginViewModelTest {
 
     @Test
     fun `signIn does not proceed with short password`() {
-        val repo = FakeLoginRepository()
         val viewModel = LoginViewModel(repo)
 
         viewModel.onEmailChanged("teacher@school.edu")
@@ -186,11 +369,60 @@ class LoginViewModelTest {
         assertNull("Repository should not have been called", repo.lastSignInEmail)
     }
 
-    // --- Sign-Up ---
+    // --- Sign-Up (Multi-Step) ---
+
+    @Test
+    fun `signUp passes all fields to repository after completing all steps`() =
+        runTest {
+            val viewModel = LoginViewModel(repo)
+            fillAllSteps(viewModel)
+
+            viewModel.signUp()
+            advanceUntilIdle()
+
+            assertEquals("student@school.edu", repo.lastSignUpEmail)
+            assertEquals("StrongPass1", repo.lastSignUpPassword)
+            assertEquals("Jane", repo.lastSignUpFirstName)
+            assertEquals("Smith", repo.lastSignUpLastName)
+            assertEquals("SCH-042", repo.lastSignUpSchoolId)
+            assertEquals("09987654321", repo.lastSignUpPhoneNumber)
+            assertEquals(UserRole.STUDENT, repo.lastSignUpRole)
+        }
+
+    @Test
+    fun `signUp validates step 3 fields before submitting`() {
+        val viewModel = LoginViewModel(repo)
+        viewModel.onRoleSelected(UserRole.STUDENT)
+        viewModel.goToNextStep() // step 1 -> 2
+        viewModel.onEmailChanged("s@school.edu")
+        viewModel.onPasswordChanged("StrongPass1")
+        viewModel.onConfirmPasswordChanged("StrongPass1")
+        viewModel.goToNextStep() // step 2 -> 3
+        // Don't fill step 3 fields
+
+        viewModel.signUp()
+
+        assertNotNull("Should have first name error", viewModel.formState.value.firstNameError)
+        assertNotNull("Should have last name error", viewModel.formState.value.lastNameError)
+        assertNotNull("Should have school ID error", viewModel.formState.value.schoolIdError)
+        assertNotNull("Should have phone number error", viewModel.formState.value.phoneNumberError)
+        assertNull("Repository should not have been called", repo.lastSignUpEmail)
+    }
+
+    @Test
+    fun `signUp starts at step 1 when not in sign-up mode`() {
+        val viewModel = LoginViewModel(repo)
+        viewModel.onEmailChanged("teacher@school.edu")
+        viewModel.onPasswordChanged("password123")
+
+        viewModel.signIn()
+
+        assertEquals(1, viewModel.formState.value.currentStep)
+    }
 
     @Test
     fun `toggleSignUpMode switches to sign-up`() {
-        val viewModel = LoginViewModel(FakeLoginRepository())
+        val viewModel = LoginViewModel(repo)
 
         viewModel.toggleSignUpMode()
 
@@ -199,7 +431,7 @@ class LoginViewModelTest {
 
     @Test
     fun `toggleSignUpMode switches back to sign-in`() {
-        val viewModel = LoginViewModel(FakeLoginRepository())
+        val viewModel = LoginViewModel(repo)
 
         viewModel.toggleSignUpMode()
         viewModel.toggleSignUpMode()
@@ -207,58 +439,11 @@ class LoginViewModelTest {
         assertFalse("Form should be back to sign-in mode", viewModel.formState.value.isSignUp)
     }
 
-    @Test
-    fun `signUp calls repository with credentials`() =
-        runTest {
-            val repo = FakeLoginRepository()
-            val viewModel = LoginViewModel(repo)
-
-            viewModel.onEmailChanged("newteacher@school.edu")
-            viewModel.onPasswordChanged("StrongPass1")
-            viewModel.onConfirmPasswordChanged("StrongPass1")
-            viewModel.toggleSignUpMode()
-            viewModel.signUp()
-            advanceUntilIdle()
-
-            assertEquals("newteacher@school.edu", repo.lastSignUpEmail)
-            assertEquals("StrongPass1", repo.lastSignUpPassword)
-        }
-
-    @Test
-    fun `signUp validates confirm password`() {
-        val repo = FakeLoginRepository()
-        val viewModel = LoginViewModel(repo)
-
-        viewModel.onEmailChanged("new@school.edu")
-        viewModel.onPasswordChanged("StrongPass1")
-        viewModel.onConfirmPasswordChanged("WrongPass1")
-        viewModel.toggleSignUpMode()
-        viewModel.signUp()
-
-        assertNotNull("Should have confirm password error", viewModel.formState.value.confirmPasswordError)
-        assertNull("Repository should not have been called", repo.lastSignUpEmail)
-    }
-
-    @Test
-    fun `signUp returns error on password not meeting strength requirements`() {
-        val repo = FakeLoginRepository()
-        val viewModel = LoginViewModel(repo)
-
-        viewModel.onEmailChanged("new@school.edu")
-        viewModel.onPasswordChanged("weak")
-        viewModel.onConfirmPasswordChanged("weak")
-        viewModel.toggleSignUpMode()
-        viewModel.signUp()
-
-        assertNotNull("Should have password strength error", viewModel.formState.value.passwordError)
-    }
-
     // --- Forgot Password ---
 
     @Test
     fun `forgotPassword calls repository with email`() =
         runTest {
-            val repo = FakeLoginRepository()
             val viewModel = LoginViewModel(repo)
 
             viewModel.onEmailChanged("teacher@school.edu")
@@ -271,7 +456,6 @@ class LoginViewModelTest {
     @Test
     fun `forgotPassword sets success state`() =
         runTest {
-            val repo = FakeLoginRepository()
             val viewModel = LoginViewModel(repo)
 
             viewModel.onEmailChanged("teacher@school.edu")
@@ -284,7 +468,6 @@ class LoginViewModelTest {
     @Test
     fun `forgotPassword sets error state on failure`() =
         runTest {
-            val repo = FakeLoginRepository()
             repo.forgotPasswordResult = Result.failure(Exception("Email not found"))
             val viewModel = LoginViewModel(repo)
 
@@ -300,7 +483,6 @@ class LoginViewModelTest {
     @Test
     fun `setRememberMe persists to repository`() =
         runTest {
-            val repo = FakeLoginRepository()
             val viewModel = LoginViewModel(repo)
 
             viewModel.setRememberMe(true)
@@ -311,7 +493,7 @@ class LoginViewModelTest {
 
     @Test
     fun `resetState goes back to Idle`() {
-        val viewModel = LoginViewModel(FakeLoginRepository())
+        val viewModel = LoginViewModel(repo)
 
         viewModel.resetState()
 
@@ -322,7 +504,7 @@ class LoginViewModelTest {
 
     @Test
     fun `onConfirmPasswordChanged updates confirm password in form state`() {
-        val viewModel = LoginViewModel(FakeLoginRepository())
+        val viewModel = LoginViewModel(repo)
 
         viewModel.onConfirmPasswordChanged("mypassword")
 

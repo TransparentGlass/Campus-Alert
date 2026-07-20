@@ -3,6 +3,8 @@ package com.aj.campusalert.login
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,6 +19,20 @@ class LoginViewModel(
     private val _formState = MutableStateFlow(LoginFormState())
     val formState: StateFlow<LoginFormState> = _formState.asStateFlow()
 
+    private val _schoolSuggestions = MutableStateFlow<List<School>>(emptyList())
+    val schoolSuggestions: StateFlow<List<School>> = _schoolSuggestions.asStateFlow()
+
+    private var schoolSearchJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            val rememberMe = repository.getRememberMe()
+            _formState.value = _formState.value.copy(rememberMe = rememberMe)
+        }
+    }
+
+    // --- Existing Field Handlers ---
+
     fun onEmailChanged(email: String) {
         _formState.value = _formState.value.copy(email = email, emailError = null)
     }
@@ -30,14 +46,84 @@ class LoginViewModel(
     }
 
     fun toggleSignUpMode() {
+        val current = _formState.value
         _formState.value =
-            _formState.value.copy(
-                isSignUp = !_formState.value.isSignUp,
-                emailError = null,
-                passwordError = null,
-                confirmPasswordError = null,
-            )
+            if (!current.isSignUp) {
+                // Entering sign-up mode — reset to step 1
+                LoginFormState(isSignUp = true, currentStep = 1)
+            } else {
+                LoginFormState(isSignUp = false, currentStep = 1)
+            }
     }
+
+    // --- New Field Handlers ---
+
+    fun onFirstNameChanged(firstName: String) {
+        _formState.value = _formState.value.copy(firstName = firstName, firstNameError = null)
+    }
+
+    fun onLastNameChanged(lastName: String) {
+        _formState.value = _formState.value.copy(lastName = lastName, lastNameError = null)
+    }
+
+    fun onSchoolIdChanged(schoolId: String) {
+        _formState.value = _formState.value.copy(schoolId = schoolId, schoolIdError = null)
+        debouncedSchoolSearch(schoolId)
+    }
+
+    fun onPhoneNumberChanged(phoneNumber: String) {
+        _formState.value = _formState.value.copy(phoneNumber = phoneNumber, phoneNumberError = null)
+    }
+
+    fun onRoleSelected(role: UserRole) {
+        _formState.value = _formState.value.copy(role = role, roleError = null)
+    }
+
+    // --- Step Navigation ---
+
+    fun goToNextStep() {
+        val form = _formState.value
+        val currentStep = form.currentStep
+
+        when (currentStep) {
+            1 -> {
+                // Validate role selection
+                if (form.role == null) {
+                    _formState.value = form.copy(roleError = "Please select a role")
+                    return
+                }
+                _formState.value = form.copy(currentStep = 2)
+            }
+
+            2 -> {
+                // Validate credentials
+                val emailError = LoginFormValidation.validateEmail(form.email)
+                val passwordError = LoginFormValidation.validatePassword(form.password, isSignUp = true)
+                val confirmPasswordError = LoginFormValidation.validateConfirmPassword(form.password, form.confirmPassword)
+
+                if (emailError != null || passwordError != null || confirmPasswordError != null) {
+                    _formState.value = form.copy(
+                        emailError = emailError,
+                        passwordError = passwordError,
+                        confirmPasswordError = confirmPasswordError,
+                    )
+                    return
+                }
+                _formState.value = form.copy(currentStep = 3)
+            }
+
+
+        }
+    }
+
+    fun goToPreviousStep() {
+        val form = _formState.value
+        if (form.currentStep > 1) {
+            _formState.value = form.copy(currentStep = form.currentStep - 1)
+        }
+    }
+
+    // --- Sign-In ---
 
     fun signIn() {
         val form = _formState.value
@@ -72,31 +158,57 @@ class LoginViewModel(
         }
     }
 
+    // --- Multi-Step Sign-Up ---
+
     fun signUp() {
         val form = _formState.value
+
+        // Validate all 3 steps
         val emailError = LoginFormValidation.validateEmail(form.email)
         val passwordError = LoginFormValidation.validatePassword(form.password, isSignUp = true)
         val confirmPasswordError = LoginFormValidation.validateConfirmPassword(form.password, form.confirmPassword)
+        val firstNameError = LoginFormValidation.validateFirstName(form.firstName)
+        val lastNameError = LoginFormValidation.validateLastName(form.lastName)
+        val schoolIdError = LoginFormValidation.validateSchoolId(form.schoolId)
+        val phoneNumberError = LoginFormValidation.validatePhoneNumber(form.phoneNumber)
 
-        if (emailError != null || passwordError != null || confirmPasswordError != null) {
-            _formState.value =
-                form.copy(
-                    emailError = emailError,
-                    passwordError = passwordError,
-                    confirmPasswordError = confirmPasswordError,
-                )
-            _uiState.value =
-                LoginUiState.FieldError(
-                    emailError = emailError,
-                    passwordError = passwordError,
-                    confirmPasswordError = confirmPasswordError,
-                )
+        val hasCredentialErrors = emailError != null || passwordError != null || confirmPasswordError != null
+        val hasProfileErrors = firstNameError != null || lastNameError != null || schoolIdError != null || phoneNumberError != null
+
+        if (hasCredentialErrors || hasProfileErrors) {
+            _formState.value = form.copy(
+                emailError = emailError,
+                passwordError = passwordError,
+                confirmPasswordError = confirmPasswordError,
+                firstNameError = firstNameError,
+                lastNameError = lastNameError,
+                schoolIdError = schoolIdError,
+                phoneNumberError = phoneNumberError,
+            )
+            _uiState.value = LoginUiState.FieldError(
+                emailError = emailError,
+                passwordError = passwordError,
+                confirmPasswordError = confirmPasswordError,
+            )
+            return
+        }
+
+        val role = form.role ?: run {
+            _formState.value = form.copy(roleError = "Please select a role")
             return
         }
 
         _uiState.value = LoginUiState.Loading
         viewModelScope.launch {
-            val result = repository.signUp(form.email, form.password)
+            val result = repository.signUp(
+                email = form.email,
+                password = form.password,
+                firstName = form.firstName,
+                lastName = form.lastName,
+                schoolId = form.schoolId,
+                phoneNumber = form.phoneNumber,
+                role = role,
+            )
             _uiState.value =
                 if (result.isSuccess) {
                     LoginUiState.Success
@@ -107,6 +219,8 @@ class LoginViewModel(
                 }
         }
     }
+
+    // --- Forgot Password ---
 
     fun forgotPassword() {
         val form = _formState.value
@@ -132,6 +246,7 @@ class LoginViewModel(
     }
 
     fun setRememberMe(enabled: Boolean) {
+        _formState.value = _formState.value.copy(rememberMe = enabled)
         viewModelScope.launch {
             repository.setRememberMe(enabled)
         }
@@ -139,6 +254,25 @@ class LoginViewModel(
 
     fun resetState() {
         _uiState.value = LoginUiState.Idle
+    }
+
+    // --- School Search ---
+
+    private fun debouncedSchoolSearch(query: String) {
+        schoolSearchJob?.cancel()
+        if (query.isBlank()) {
+            _schoolSuggestions.value = emptyList()
+            return
+        }
+        schoolSearchJob = viewModelScope.launch {
+            delay(300L) // debounce 300ms
+            val result = repository.searchSchools(query)
+            _schoolSuggestions.value = result.getOrDefault(emptyList())
+        }
+    }
+
+    fun clearSchoolSuggestions() {
+        _schoolSuggestions.value = emptyList()
     }
 }
 

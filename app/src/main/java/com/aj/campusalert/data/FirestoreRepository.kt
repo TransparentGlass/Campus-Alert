@@ -1,5 +1,7 @@
 package com.aj.campusalert.data
 
+import com.aj.campusalert.login.School
+
 interface FirestoreRepository {
     // both student and teacher registration - student or teacher,
     // user email and password, school ID, salt, password, phone number, validation, send to Firestore, add user to authentication
@@ -18,4 +20,6 @@ interface FirestoreRepository {
         uid: String,
         fcmToken: String?,
     ): Result<String>
+
+    suspend fun searchSchools(query: String): Result<List<School>>
 }

@@ -43,4 +43,24 @@ object LoginFormValidation {
         if (password != confirmPassword) return "Passwords do not match"
         return null
     }
+
+    fun validateFirstName(firstName: String): String? {
+        if (firstName.isBlank()) return "First name is required"
+        return null
+    }
+
+    fun validateLastName(lastName: String): String? {
+        if (lastName.isBlank()) return "Last name is required"
+        return null
+    }
+
+    fun validateSchoolId(schoolId: String): String? {
+        if (schoolId.isBlank()) return "School ID is required"
+        return null
+    }
+
+    fun validatePhoneNumber(phoneNumber: String): String? {
+        if (phoneNumber.isBlank()) return "Phone number is required"
+        return null
+    }
 }

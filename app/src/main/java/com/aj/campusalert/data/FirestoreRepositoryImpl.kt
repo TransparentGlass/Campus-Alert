@@ -1,6 +1,7 @@
 package com.aj.campusalert.data
 
 import android.util.Log
+import com.aj.campusalert.login.School
 import com.google.firebase.FirebaseException
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -83,6 +84,34 @@ class FirestoreRepositoryImpl(
 
                 else -> {
                     Result.failure(Exception("Something went wrong in the database"))
+                }
+            }
+        }
+    }
+
+    override suspend fun searchSchools(query: String): Result<List<School>> {
+        return try {
+            val snapshot = firestore
+                .collection(FirestoreFields.COLLECTION.SCHOOL)
+                .whereGreaterThanOrEqualTo("id", query)
+                .whereLessThan("id", query + '~')
+                .get()
+                .await()
+
+            val schools = snapshot.documents.mapNotNull { doc ->
+                val displayName = doc.getString("displayName") ?: return@mapNotNull null
+                val schoolId = doc.getString("id") ?: doc.id
+                School(id = schoolId, displayName = displayName)
+            }
+            Result.success(schools)
+        } catch (e: FirebaseFirestoreException) {
+            when (e.code) {
+                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
+                    Result.failure(Exception("Permission denied searching schools"))
+                }
+
+                else -> {
+                    Result.failure(Exception("Search failed — check your connection"))
                 }
             }
         }

@@ -50,21 +50,42 @@ class LoginRepositoryTest {
             val repo = FakeLoginRepository()
             repo.signUpResult = Result.success("uid-new")
 
-            val result = repo.signUp("newteacher@school.edu", "StrongPass1")
+            val result = repo.signUp(
+                email = "newteacher@school.edu",
+                password = "StrongPass1",
+                firstName = "John",
+                lastName = "Doe",
+                schoolId = "SCH-001",
+                phoneNumber = "09123456789",
+                role = UserRole.TEACHER,
+            )
 
             assertTrue(result.isSuccess)
             assertEquals("uid-new", result.getOrNull())
         }
 
     @Test
-    fun `signUp passes email and password to implementation`() =
+    fun `signUp passes all fields to implementation`() =
         runTest {
             val repo = FakeLoginRepository()
 
-            repo.signUp("new@school.edu", "StrongPass1")
+            repo.signUp(
+                email = "new@school.edu",
+                password = "StrongPass1",
+                firstName = "Jane",
+                lastName = "Smith",
+                schoolId = "SCH-042",
+                phoneNumber = "09987654321",
+                role = UserRole.STUDENT,
+            )
 
             assertEquals("new@school.edu", repo.lastSignUpEmail)
             assertEquals("StrongPass1", repo.lastSignUpPassword)
+            assertEquals("Jane", repo.lastSignUpFirstName)
+            assertEquals("Smith", repo.lastSignUpLastName)
+            assertEquals("SCH-042", repo.lastSignUpSchoolId)
+            assertEquals("09987654321", repo.lastSignUpPhoneNumber)
+            assertEquals(UserRole.STUDENT, repo.lastSignUpRole)
         }
 
     @Test
