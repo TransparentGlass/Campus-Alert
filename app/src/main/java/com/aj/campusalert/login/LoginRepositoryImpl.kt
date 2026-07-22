@@ -31,8 +31,9 @@ class LoginRepositoryImpl(
             val result = auth.signInWithEmailAndPassword(email, password).await()
             val uid = result.user?.uid ?: return Result.failure(Exception("Login failed - no UID"))
 
-            // TODO: Get actual schoolId from user profile lookup
-            val schoolId = "School 123"
+            // Look up the user's school mapping (stored during sign-up)
+            val schoolId = firestore.getUserSchoolId(uid)
+                .getOrElse { "School 123" } // fallback for legacy accounts
             val roleResult = firestore.getUserRole(uid, schoolId)
             val role = roleResult.getOrDefault(UserRole.STUDENT)
 

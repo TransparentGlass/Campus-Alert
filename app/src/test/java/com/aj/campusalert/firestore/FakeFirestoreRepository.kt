@@ -67,6 +67,16 @@ class FakeFirestoreRepository : FirestoreRepository {
         return updateStudentStatusResult
     }
 
+    // ---------- getUserSchoolId ----------
+
+    var getUserSchoolIdResult: Result<String> = Result.success("SCH-001")
+    var lastGetUserSchoolIdUid: String? = null
+
+    override suspend fun getUserSchoolId(uid: String): Result<String> {
+        lastGetUserSchoolIdUid = uid
+        return getUserSchoolIdResult
+    }
+
     // ---------- Existing methods ----------
 
     override suspend fun addUserToDB(

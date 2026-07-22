@@ -22,6 +22,8 @@ class FirestoreRepositoryImpl(
             val fcmToken = getFcmToken().getOrNull()
             val data = user.toMap(fcmToken, phoneNumber)
             val collectionName = if (user is UserProfile.Student) "student" else "teacher"
+            val role = if (user is UserProfile.Student) UserRole.STUDENT else UserRole.TEACHER
+
             firestore
                 .collection(FirestoreFields.COLLECTION.SCHOOL)
                 .document(user.mySchoolID)
@@ -29,6 +31,14 @@ class FirestoreRepositoryImpl(
                 .document(uid)
                 .set(data)
                 .await()
+
+            // Also store user-to-school mapping for sign-in lookup
+            storeUserSchoolMapping(
+                uid = uid,
+                schoolId = user.mySchoolID,
+                role = role,
+            )
+
             return Result.success("Successfully added to the database")
         } catch (e: FirebaseFirestoreException) {
             when (e.code) {
@@ -191,6 +201,55 @@ class FirestoreRepositoryImpl(
         }
     }
 
+    override suspend fun getUserSchoolId(uid: String): Result<String> {
+        return try {
+            val doc = firestore
+                .collection(USER_MAPPINGS_COLLECTION)
+                .document(uid)
+                .get()
+                .await()
+
+            val schoolId = doc.getString(FirestoreFields.SCHOOL_ID)
+            if (schoolId != null) {
+                Result.success(schoolId)
+            } else {
+                Result.failure(Exception("No school mapping found for user $uid"))
+            }
+        } catch (e: FirebaseFirestoreException) {
+            when (e.code) {
+                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
+                    Result.failure(Exception("Permission denied fetching user school mapping"))
+                }
+                FirebaseFirestoreException.Code.UNAVAILABLE -> {
+                    Result.failure(Exception("Network error — check your connection"))
+                }
+                else -> {
+                    Result.failure(Exception("Failed to fetch user school mapping"))
+                }
+            }
+        }
+    }
+
+    private suspend fun storeUserSchoolMapping(
+        uid: String,
+        schoolId: String,
+        role: UserRole,
+    ) {
+        try {
+            firestore
+                .collection(USER_MAPPINGS_COLLECTION)
+                .document(uid)
+                .set(mapOf(
+                    FirestoreFields.SCHOOL_ID to schoolId,
+                    "role" to role.name,
+                ))
+                .await()
+        } catch (e: Exception) {
+            // Non-critical — log but don't fail the sign-up
+            Log.w("FirestoreRepo", "Failed to store user-school mapping", e)
+        }
+    }
+
     override suspend fun searchSchools(query: String): Result<List<School>> {
         return try {
             val snapshot = firestore
@@ -229,9 +288,14 @@ class FirestoreRepositoryImpl(
         const val UID = "uid"
         const val CAN_TRIGGER = "canTrigger"
         const val CREATED_AT = "createdAt"
+        const val SCHOOL_ID = "schoolId"
 
         object COLLECTION {
             const val SCHOOL = "schools"
         }
+    }
+
+    companion object {
+        private const val USER_MAPPINGS_COLLECTION = "users"
     }
 }

@@ -41,4 +41,10 @@ interface FirestoreRepository {
         uid: String,
         status: String,
     ): Result<Unit>
+
+    /**
+     * Returns the school ID associated with the given user UID.
+     * Looks up the mapping stored at users/{uid}.
+     */
+    suspend fun getUserSchoolId(uid: String): Result<String>
 }
