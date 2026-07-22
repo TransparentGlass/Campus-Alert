@@ -1,6 +1,8 @@
 package com.aj.campusalert.login
 
+import com.google.firebase.firestore.DocumentId
+
 data class School(
-    val id: String,
-    val displayName: String,
+    @DocumentId val id: String = "",
+    val name: String = "",
 )
