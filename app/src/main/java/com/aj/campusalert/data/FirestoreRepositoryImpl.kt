@@ -2,7 +2,9 @@ package com.aj.campusalert.data
 
 import android.util.Log
 import com.aj.campusalert.login.School
+import com.aj.campusalert.login.UserRole
 import com.google.firebase.FirebaseException
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.messaging.FirebaseMessaging
@@ -86,6 +88,106 @@ class FirestoreRepositoryImpl(
                     Result.failure(Exception("Something went wrong in the database"))
                 }
             }
+        }
+    }
+
+    override suspend fun getUserRole(
+        uid: String,
+        schoolId: String,
+    ): Result<UserRole> {
+        return try {
+            // Check teacher collection first
+            val teacherDoc = firestore
+                .collection(FirestoreFields.COLLECTION.SCHOOL)
+                .document(schoolId)
+                .collection("teacher")
+                .document(uid)
+                .get()
+                .await()
+
+            if (teacherDoc.exists()) return Result.success(UserRole.TEACHER)
+
+            // Check student collection
+            val studentDoc = firestore
+                .collection(FirestoreFields.COLLECTION.SCHOOL)
+                .document(schoolId)
+                .collection("student")
+                .document(uid)
+                .get()
+                .await()
+
+            if (studentDoc.exists()) return Result.success(UserRole.STUDENT)
+
+            // Fallback — safe default (no trigger access)
+            Result.success(UserRole.STUDENT)
+        } catch (e: FirebaseFirestoreException) {
+            when (e.code) {
+                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
+                    Result.failure(Exception("Permission denied fetching user role"))
+                }
+
+                FirebaseFirestoreException.Code.UNAVAILABLE -> {
+                    Result.failure(Exception("Network error — check your connection"))
+                }
+
+                else -> {
+                    Result.failure(Exception("Failed to fetch user role"))
+                }
+            }
+        }
+    }
+
+    override suspend fun updateStudentStatus(
+        schoolId: String,
+        uid: String,
+        status: String,
+    ): Result<Unit> {
+        return try {
+            firestore
+                .collection(FirestoreFields.COLLECTION.SCHOOL)
+                .document(schoolId)
+                .collection("student")
+                .document(uid)
+                .update(
+                    mapOf(
+                        FirestoreFields.LAST_STATUS to status,
+                        FirestoreFields.LAST_STATUS_AT to FieldValue.serverTimestamp(),
+                    ),
+                ).await()
+            Result.success(Unit)
+        } catch (e: FirebaseFirestoreException) {
+            when (e.code) {
+                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
+                    Result.failure(Exception("Permission denied updating status"))
+                }
+
+                FirebaseFirestoreException.Code.UNAVAILABLE -> {
+                    Result.failure(Exception("Network error — check your connection"))
+                }
+
+                else -> {
+                    Result.failure(Exception("Failed to update status"))
+                }
+            }
+        }
+    }
+
+    override suspend fun getEmergencyContacts(schoolId: String): Result<List<EmergencyContact>> {
+        return try {
+            val doc = firestore
+                .collection(FirestoreFields.COLLECTION.SCHOOL)
+                .document(schoolId)
+                .get()
+                .await()
+
+            @Suppress("UNCHECKED_CAST")
+            val contacts = (doc.get("emergencyContacts") as? List<Map<String, String>>)
+                ?.map { EmergencyContact(it["label"] ?: "", it["number"] ?: "") }
+                ?: emptyList()
+
+            Result.success(contacts)
+        } catch (e: Exception) {
+            Result.failure(Exception("Failed to load emergency contacts"))
         }
     }
 

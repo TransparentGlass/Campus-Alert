@@ -1,6 +1,12 @@
 package com.aj.campusalert.data
 
 import com.aj.campusalert.login.School
+import com.aj.campusalert.login.UserRole
+
+data class EmergencyContact(
+    val label: String,
+    val number: String,
+)
 
 interface FirestoreRepository {
     // both student and teacher registration - student or teacher,
@@ -22,4 +28,17 @@ interface FirestoreRepository {
     ): Result<String>
 
     suspend fun searchSchools(query: String): Result<List<School>>
+
+    suspend fun getUserRole(
+        uid: String,
+        schoolId: String,
+    ): Result<UserRole>
+
+    suspend fun getEmergencyContacts(schoolId: String): Result<List<EmergencyContact>>
+
+    suspend fun updateStudentStatus(
+        schoolId: String,
+        uid: String,
+        status: String,
+    ): Result<Unit>
 }
