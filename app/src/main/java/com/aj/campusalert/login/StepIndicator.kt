@@ -39,10 +39,11 @@ fun StepIndicator(
             val isCurrent = step == currentStep
 
             val backgroundColor by animateColorAsState(
-                targetValue = when {
-                    isCompleted || isCurrent -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.outlineVariant
-                },
+                targetValue =
+                    when {
+                        isCompleted || isCurrent -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.outlineVariant
+                    },
                 animationSpec = tween(durationMillis = 300),
                 label = "stepDotColor",
             )
@@ -60,11 +61,12 @@ fun StepIndicator(
             // Add connector line between dots
             if (step < totalSteps) {
                 val lineColor by animateColorAsState(
-                    targetValue = if (step < currentStep) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant
-                    },
+                    targetValue =
+                        if (step < currentStep) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        },
                     animationSpec = tween(durationMillis = 300),
                     label = "stepLineColor",
                 )

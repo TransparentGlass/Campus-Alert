@@ -27,8 +27,6 @@ interface FirestoreRepository {
         fcmToken: String?,
     ): Result<String>
 
-    suspend fun searchSchools(query: String): Result<List<School>>
-
     suspend fun getUserRole(
         uid: String,
         schoolId: String,
@@ -47,4 +45,6 @@ interface FirestoreRepository {
      * Looks up the mapping stored at users/{uid}.
      */
     suspend fun getUserSchoolId(uid: String): Result<String>
+
+    suspend fun getAllSchools(): Result<List<School>>
 }

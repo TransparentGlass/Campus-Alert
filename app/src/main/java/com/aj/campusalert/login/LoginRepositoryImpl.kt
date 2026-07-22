@@ -36,7 +36,6 @@ class LoginRepositoryImpl(
                 .getOrElse { "School 123" } // fallback for legacy accounts
             val roleResult = firestore.getUserRole(uid, schoolId)
             val role = roleResult.getOrDefault(UserRole.STUDENT)
-
             val fcmToken = firestore.getFcmToken().getOrNull()
             val name = email.substringBefore("@").replaceFirstChar { it.uppercase() }
             val user: UserProfile = when (role) {
@@ -108,6 +107,5 @@ class LoginRepositoryImpl(
 
     override suspend fun getRememberMe(): Boolean = context.loginDataStore.data.first()[rememberMeKey] ?: false
 
-    override suspend fun searchSchools(query: String): Result<List<School>> =
-        firestore.searchSchools(query)
+    override suspend fun getAllSchools(): Result<List<School>> = firestore.getAllSchools()
 }

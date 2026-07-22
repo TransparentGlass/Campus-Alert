@@ -53,15 +53,16 @@ class LoginRepositoryTest {
             val expectedSession = UserSession("uid-new", UserRole.TEACHER, "SCH-001")
             repo.signUpResult = Result.success(expectedSession)
 
-            val result = repo.signUp(
-                email = "newteacher@school.edu",
-                password = "StrongPass1",
-                firstName = "John",
-                lastName = "Doe",
-                schoolId = "SCH-001",
-                phoneNumber = "09123456789",
-                role = UserRole.TEACHER,
-            )
+            val result =
+                repo.signUp(
+                    email = "newteacher@school.edu",
+                    password = "StrongPass1",
+                    firstName = "John",
+                    lastName = "Doe",
+                    schoolId = "SCH-001",
+                    phoneNumber = "09123456789",
+                    role = UserRole.TEACHER,
+                )
 
             assertTrue(result.isSuccess)
             val session = result.getOrNull()

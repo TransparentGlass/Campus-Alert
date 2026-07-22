@@ -63,8 +63,7 @@ class FakeLoginRepository : LoginRepository {
     var searchSchoolsResult: Result<List<School>> = Result.success(emptyList())
     var lastSearchSchoolsQuery: String? = null
 
-    override suspend fun searchSchools(query: String): Result<List<School>> {
-        lastSearchSchoolsQuery = query
-        return searchSchoolsResult
+    override suspend fun getAllSchools(): Result<List<School>> {
+        return Result.success(listOf(School(id = "1", name = "Xavier University"), School(id = "2", name = "Ateneo de Manila")))
     }
 }

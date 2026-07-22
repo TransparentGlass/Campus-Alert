@@ -13,7 +13,6 @@ import org.junit.Test
  * These will fail because createNotificationData doesn't exist yet.
  */
 class NotificationDataTest {
-
     // --- LOCKDOWN ---
 
     @Test

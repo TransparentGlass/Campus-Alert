@@ -23,6 +23,7 @@ class FirestoreRepositoryImpl(
             val data = user.toMap(fcmToken, phoneNumber)
             val collectionName = if (user is UserProfile.Student) "student" else "teacher"
             val role = if (user is UserProfile.Student) UserRole.STUDENT else UserRole.TEACHER
+            // TODO: Remove phantom schools. Do not allow registry to create schools.
 
             firestore
                 .collection(FirestoreFields.COLLECTION.SCHOOL)
@@ -250,33 +251,18 @@ class FirestoreRepositoryImpl(
         }
     }
 
-    override suspend fun searchSchools(query: String): Result<List<School>> {
-        return try {
-            val snapshot = firestore
-                .collection(FirestoreFields.COLLECTION.SCHOOL)
-                .whereGreaterThanOrEqualTo("id", query)
-                .whereLessThan("id", query + '~')
-                .get()
-                .await()
-
-            val schools = snapshot.documents.mapNotNull { doc ->
-                val displayName = doc.getString("displayName") ?: return@mapNotNull null
-                val schoolId = doc.getString("id") ?: doc.id
-                School(id = schoolId, displayName = displayName)
-            }
+    override suspend fun getAllSchools(): Result<List<School>> =
+        try {
+            val snapshot =
+                firestore
+                    .collection(FirestoreFields.COLLECTION.SCHOOL)
+                    .get()
+                    .await()
+            val schools = snapshot.documents.mapNotNull { it.toObject(School::class.java) }
             Result.success(schools)
-        } catch (e: FirebaseFirestoreException) {
-            when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
-                    Result.failure(Exception("Permission denied searching schools"))
-                }
-
-                else -> {
-                    Result.failure(Exception("Search failed — check your connection"))
-                }
-            }
+        } catch (e: Exception) {
+            Result.failure(e)
         }
-    }
 
     object FirestoreFields {
         const val FCM_TOKEN = "fcmToken"

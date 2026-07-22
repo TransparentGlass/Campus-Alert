@@ -3,12 +3,11 @@ package com.aj.campusalert.login
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.collections.emptyList
 
 class LoginViewModel(
     private val repository: LoginRepository,
@@ -18,16 +17,19 @@ class LoginViewModel(
 
     private val _formState = MutableStateFlow(LoginFormState())
     val formState: StateFlow<LoginFormState> = _formState.asStateFlow()
-
+    private val _allSchools = MutableStateFlow<List<School>>(emptyList())
+    val allSchools: StateFlow<List<School>> = _allSchools.asStateFlow()
     private val _schoolSuggestions = MutableStateFlow<List<School>>(emptyList())
     val schoolSuggestions: StateFlow<List<School>> = _schoolSuggestions.asStateFlow()
 
-    private var schoolSearchJob: Job? = null
 
     init {
         viewModelScope.launch {
             val rememberMe = repository.getRememberMe()
             _formState.value = _formState.value.copy(rememberMe = rememberMe)
+
+            // Potential Error: Log or show please.
+            _allSchools.value = repository.getAllSchools().getOrElse { emptyList() }
         }
     }
 
@@ -68,7 +70,7 @@ class LoginViewModel(
 
     fun onSchoolIdChanged(schoolId: String) {
         _formState.value = _formState.value.copy(schoolId = schoolId, schoolIdError = null)
-        debouncedSchoolSearch(schoolId)
+        schoolSearch(schoolId)
     }
 
     fun onPhoneNumberChanged(phoneNumber: String) {
@@ -102,17 +104,16 @@ class LoginViewModel(
                 val confirmPasswordError = LoginFormValidation.validateConfirmPassword(form.password, form.confirmPassword)
 
                 if (emailError != null || passwordError != null || confirmPasswordError != null) {
-                    _formState.value = form.copy(
-                        emailError = emailError,
-                        passwordError = passwordError,
-                        confirmPasswordError = confirmPasswordError,
-                    )
+                    _formState.value =
+                        form.copy(
+                            emailError = emailError,
+                            passwordError = passwordError,
+                            confirmPasswordError = confirmPasswordError,
+                        )
                     return
                 }
                 _formState.value = form.copy(currentStep = 3)
             }
-
-
         }
     }
 
@@ -177,39 +178,43 @@ class LoginViewModel(
         val hasProfileErrors = firstNameError != null || lastNameError != null || schoolIdError != null || phoneNumberError != null
 
         if (hasCredentialErrors || hasProfileErrors) {
-            _formState.value = form.copy(
-                emailError = emailError,
-                passwordError = passwordError,
-                confirmPasswordError = confirmPasswordError,
-                firstNameError = firstNameError,
-                lastNameError = lastNameError,
-                schoolIdError = schoolIdError,
-                phoneNumberError = phoneNumberError,
-            )
-            _uiState.value = LoginUiState.FieldError(
-                emailError = emailError,
-                passwordError = passwordError,
-                confirmPasswordError = confirmPasswordError,
-            )
+            _formState.value =
+                form.copy(
+                    emailError = emailError,
+                    passwordError = passwordError,
+                    confirmPasswordError = confirmPasswordError,
+                    firstNameError = firstNameError,
+                    lastNameError = lastNameError,
+                    schoolIdError = schoolIdError,
+                    phoneNumberError = phoneNumberError,
+                )
+            _uiState.value =
+                LoginUiState.FieldError(
+                    emailError = emailError,
+                    passwordError = passwordError,
+                    confirmPasswordError = confirmPasswordError,
+                )
             return
         }
 
-        val role = form.role ?: run {
-            _formState.value = form.copy(roleError = "Please select a role")
-            return
-        }
+        val role =
+            form.role ?: run {
+                _formState.value = form.copy(roleError = "Please select a role")
+                return
+            }
 
         _uiState.value = LoginUiState.Loading
         viewModelScope.launch {
-            val result = repository.signUp(
-                email = form.email,
-                password = form.password,
-                firstName = form.firstName,
-                lastName = form.lastName,
-                schoolId = form.schoolId,
-                phoneNumber = form.phoneNumber,
-                role = role,
-            )
+            val result =
+                repository.signUp(
+                    email = form.email,
+                    password = form.password,
+                    firstName = form.firstName,
+                    lastName = form.lastName,
+                    schoolId = form.schoolId,
+                    phoneNumber = form.phoneNumber,
+                    role = role,
+                )
             _uiState.value =
                 if (result.isSuccess) {
                     val session = result.getOrThrow()
@@ -260,17 +265,15 @@ class LoginViewModel(
 
     // --- School Search ---
 
-    private fun debouncedSchoolSearch(query: String) {
-        schoolSearchJob?.cancel()
-        if (query.isBlank()) {
-            _schoolSuggestions.value = emptyList()
-            return
-        }
-        schoolSearchJob = viewModelScope.launch {
-            delay(300L) // debounce 300ms
-            val result = repository.searchSchools(query)
-            _schoolSuggestions.value = result.getOrDefault(emptyList())
-        }
+    private fun schoolSearch(query: String) {
+        _schoolSuggestions.value =
+            if (query.isBlank()) {
+                emptyList()
+            } else {
+                allSchools.value
+                    .filter { it.id.contains(query, ignoreCase = true) }
+                    .take(20)
+            }
     }
 
     fun clearSchoolSuggestions() {
