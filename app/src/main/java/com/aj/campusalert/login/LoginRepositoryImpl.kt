@@ -101,6 +101,5 @@ class LoginRepositoryImpl(
 
     override suspend fun getRememberMe(): Boolean = context.loginDataStore.data.first()[rememberMeKey] ?: false
 
-    override suspend fun searchSchools(query: String): Result<List<School>> =
-        firestore.searchSchools(query)
+    override suspend fun getAllSchools(): Result<List<School>> = firestore.getAllSchools()
 }

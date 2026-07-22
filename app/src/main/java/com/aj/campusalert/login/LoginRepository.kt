@@ -22,5 +22,5 @@ interface LoginRepository {
 
     suspend fun getRememberMe(): Boolean
 
-    suspend fun searchSchools(query: String): Result<List<School>>
+    suspend fun getAllSchools(): Result<List<School>>
 }

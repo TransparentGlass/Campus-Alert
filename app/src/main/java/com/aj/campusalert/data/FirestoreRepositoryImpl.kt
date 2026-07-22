@@ -5,10 +5,8 @@ import com.aj.campusalert.login.School
 import com.google.firebase.FirebaseException
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
-import com.google.firebase.firestore.Source
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.tasks.await
-import kotlin.collections.emptyList
 
 class FirestoreRepositoryImpl(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
@@ -22,7 +20,7 @@ class FirestoreRepositoryImpl(
             val fcmToken = getFcmToken().getOrNull()
             val data = user.toMap(fcmToken, phoneNumber)
             val collectionName = if (user is UserProfile.Student) "student" else "teacher"
-            //TODO: Remove phantom schools. Do not allow registry to create schools.
+            // TODO: Remove phantom schools. Do not allow registry to create schools.
             firestore
                 .collection(FirestoreFields.COLLECTION.SCHOOL)
                 .document(user.mySchoolID)
@@ -92,30 +90,29 @@ class FirestoreRepositoryImpl(
         }
     }
 
-
     /*
-    * 1. Get all school ids in sign up
-    * 2. Store that in memory
-    * 3. filter that with the current query
-    * 4. return the filtered list
-    *
-    * Potential issues!
-    * 1. Cache invalidation - Who gives a shit? Refresh
-    * 2. How the fuck are we filtering?
-    * */
+     * 1. Get all school ids in sign up
+     * 2. Store that in memory
+     * 3. filter that with the current query
+     * 4. return the filtered list
+     *
+     * Potential issues!
+     * 1. Cache invalidation - Who gives a shit? Refresh
+     * 2. How the fuck are we filtering?
+     * */
 
-    override suspend fun getAllSchools(): Result<List<School>> {
-        return try {
-            val snapshot = firestore
-                .collection(FirestoreFields.COLLECTION.SCHOOL)
-                .get()
-                .await()
+    override suspend fun getAllSchools(): Result<List<School>> =
+        try {
+            val snapshot =
+                firestore
+                    .collection(FirestoreFields.COLLECTION.SCHOOL)
+                    .get()
+                    .await()
             val schools = snapshot.documents.mapNotNull { it.toObject(School::class.java) }
             Result.success(schools)
         } catch (e: Exception) {
             Result.failure(e)
         }
-    }
 
     object FirestoreFields {
         const val FCM_TOKEN = "fcmToken"

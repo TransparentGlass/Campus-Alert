@@ -50,15 +50,16 @@ class LoginRepositoryTest {
             val repo = FakeLoginRepository()
             repo.signUpResult = Result.success("uid-new")
 
-            val result = repo.signUp(
-                email = "newteacher@school.edu",
-                password = "StrongPass1",
-                firstName = "John",
-                lastName = "Doe",
-                schoolId = "SCH-001",
-                phoneNumber = "09123456789",
-                role = UserRole.TEACHER,
-            )
+            val result =
+                repo.signUp(
+                    email = "newteacher@school.edu",
+                    password = "StrongPass1",
+                    firstName = "John",
+                    lastName = "Doe",
+                    schoolId = "SCH-001",
+                    phoneNumber = "09123456789",
+                    role = UserRole.TEACHER,
+                )
 
             assertTrue(result.isSuccess)
             assertEquals("uid-new", result.getOrNull())
