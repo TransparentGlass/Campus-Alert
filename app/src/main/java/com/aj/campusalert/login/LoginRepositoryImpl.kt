@@ -31,8 +31,7 @@ class LoginRepositoryImpl(
             val result = auth.signInWithEmailAndPassword(email, password).await()
             val uid = result.user?.uid ?: return Result.failure(Exception("Login failed - no UID"))
 
-            // TODO: Add update to the database when success
-            // TODO: Implement school id, and Student or Teacher role in the register procedure
+            //TODO: Add repository function that fetches role of a uid
             // Default role teacher; Multiple roles yet to be implemented
             val fcmToken = firestore.getFcmToken().getOrNull()
             val user = UserProfile.Teacher(name = email, schoolID = "SchoolID", uid)
@@ -101,6 +100,5 @@ class LoginRepositoryImpl(
 
     override suspend fun getRememberMe(): Boolean = context.loginDataStore.data.first()[rememberMeKey] ?: false
 
-    override suspend fun searchSchools(query: String): Result<List<School>> =
-        firestore.searchSchools(query)
+    override suspend fun getAllSchools(): Result<List<School>> = firestore.getAllSchools()
 }

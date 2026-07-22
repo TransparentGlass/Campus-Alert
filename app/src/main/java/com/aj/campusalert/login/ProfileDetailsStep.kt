@@ -10,8 +10,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -27,7 +25,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-
 
 /**
  * Step 3 of the sign-up flow — Profile Details.
@@ -110,12 +107,15 @@ fun ProfileDetailsStep(
                 },
                 label = { Text("School ID") },
                 isError = formState.schoolIdError != null,
-                supportingText = formState.schoolIdError?.let { { Text(it) } }
-                    ?: run {
-                        if (formState.schoolId.isNotEmpty() && schoolSuggestions.isEmpty()) {
-                            { Text("School not found? Type your ID manually", style = MaterialTheme.typography.bodySmall) }
-                        } else null
-                    },
+                supportingText =
+                    formState.schoolIdError?.let { { Text(it) } }
+                        ?: run {
+                            if (formState.schoolId.isNotEmpty() && schoolSuggestions.isEmpty()) {
+                                { Text("School not found? Type your ID manually", style = MaterialTheme.typography.bodySmall) }
+                            } else {
+                                null
+                            }
+                        },
                 trailingIcon = {
                     Text(
                         text = "🔍",
@@ -148,7 +148,7 @@ fun ProfileDetailsStep(
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
                                 Text(
-                                    text = school.displayName,
+                                    text = school.name,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

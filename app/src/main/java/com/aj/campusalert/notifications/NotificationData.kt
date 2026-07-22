@@ -51,28 +51,29 @@ data class NotificationData(
  * @return Fully populated [NotificationData] for the given type.
  * @throws IllegalArgumentException if [type] is not a recognized value.
  */
-fun createNotificationData(type: String): NotificationData {
-    return when (type) {
-        "LOCKDOWN" -> NotificationData(
-            title = "Lockdown Alert",
-            body = "A lockdown is in effect at your school.",
-            smallIconResId = R.drawable.ic_lockdown_alert,
-            priority = NotificationCompat.PRIORITY_HIGH,
-            isOngoing = true,
-            vibrationPattern = longArrayOf(0, 1000, 500, 1000),
-            autoCancel = false,
-        )
+fun createNotificationData(type: String): NotificationData =
+    when (type) {
+        "LOCKDOWN" ->
+            NotificationData(
+                title = "Lockdown Alert",
+                body = "A lockdown is in effect at your school.",
+                smallIconResId = R.drawable.ic_lockdown_alert,
+                priority = NotificationCompat.PRIORITY_HIGH,
+                isOngoing = true,
+                vibrationPattern = longArrayOf(0, 1000, 500, 1000),
+                autoCancel = false,
+            )
 
-        "ALL_CLEAR" -> NotificationData(
-            title = "All Clear",
-            body = "The lockdown has been lifted.",
-            smallIconResId = R.drawable.ic_all_clear,
-            priority = NotificationCompat.PRIORITY_DEFAULT,
-            isOngoing = false,
-            vibrationPattern = longArrayOf(0, 200, 100, 200),
-            autoCancel = true,
-        )
+        "ALL_CLEAR" ->
+            NotificationData(
+                title = "All Clear",
+                body = "The lockdown has been lifted.",
+                smallIconResId = R.drawable.ic_all_clear,
+                priority = NotificationCompat.PRIORITY_DEFAULT,
+                isOngoing = false,
+                vibrationPattern = longArrayOf(0, 200, 100, 200),
+                autoCancel = true,
+            )
 
         else -> throw IllegalArgumentException("Unknown notification type: $type")
     }
-}
