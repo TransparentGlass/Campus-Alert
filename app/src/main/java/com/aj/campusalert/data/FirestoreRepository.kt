@@ -20,6 +20,5 @@ interface FirestoreRepository {
         uid: String,
         fcmToken: String?,
     ): Result<String>
-
-    suspend fun searchSchools(query: String): Result<List<School>>
+    suspend fun getAllSchools(): Result<List<School>>
 }
