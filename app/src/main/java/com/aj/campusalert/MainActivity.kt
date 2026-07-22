@@ -12,15 +12,17 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -88,29 +90,93 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun MainScreen(innerPadding: PaddingValues) {
+    val context = LocalContext.current
+    val firestoreRepo = remember { FirestoreRepositoryImpl() }
+
     val lockdownVM: LockdownViewModel =
         viewModel(
             factory =
                 LockdownViewModelFactory(
-                    LockdownRepositoryImpl(LocalContext.current),
+                    LockdownRepositoryImpl(context),
                 ),
         )
     val loginVM: com.aj.campusalert.login.LoginViewModel =
         viewModel(
-            factory = LoginViewModelFactory(LoginRepositoryImpl(LocalContext.current)),
+            factory = LoginViewModelFactory(LoginRepositoryImpl(context)),
         )
+
     var isLoggedIn by remember { mutableStateOf(false) }
     var currentRole by remember { mutableStateOf(UserRole.STUDENT) }
+    var userName by remember { mutableStateOf("") }
+    var userEmail by remember { mutableStateOf("") }
+    var isCheckingSession by remember { mutableStateOf(true) }
+
     val lockdownState by lockdownVM.isLockdownActive.collectAsState()
     val coroutineScope = rememberCoroutineScope()
+
+    // Check for existing Firebase session on app start (Bug 4 fix)
+    LaunchedEffect(Unit) {
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        if (currentUser != null) {
+            val email = currentUser.email ?: ""
+            userEmail = email
+
+            val uid = currentUser.uid
+            val mapping = firestoreRepo.getUserMapping(uid)
+            if (mapping.isSuccess) {
+                val m = mapping.getOrThrow()
+                currentRole = m.role
+
+                // Fetch the real stored name
+                val nameResult = firestoreRepo.getUserDisplayName(uid, m.schoolId, m.role)
+                if (nameResult.isSuccess) {
+                    userName = nameResult.getOrThrow()
+                } else {
+                    userName = email.substringBefore("@").replaceFirstChar { it.uppercase() }
+                }
+                isLoggedIn = true
+            } else {
+                // Fallback: try legacy schoolId + role lookups
+                val schoolId = firestoreRepo.getUserSchoolId(uid)
+                    .getOrElse { SCHOOL_ID }
+                val role = firestoreRepo.getUserRole(uid, schoolId)
+                    .getOrDefault(UserRole.STUDENT)
+                currentRole = role
+
+                val nameResult = firestoreRepo.getUserDisplayName(uid, schoolId, role)
+                if (nameResult.isSuccess) {
+                    userName = nameResult.getOrThrow()
+                } else {
+                    userName = email.substringBefore("@").replaceFirstChar { it.uppercase() }
+                }
+                isLoggedIn = true
+            }
+        }
+        isCheckingSession = false
+    }
+
+    // Show loading while checking session
+    if (isCheckingSession) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                CircularProgressIndicator()
+                Spacer(modifier = Modifier.height(16.dp))
+                androidx.compose.material3.Text(
+                    text = "Loading...",
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+        }
+        return
+    }
 
     if (isLoggedIn) {
         when (currentRole) {
             UserRole.TEACHER -> {
-                val currentUser = FirebaseAuth.getInstance().currentUser
-                val userEmail = currentUser?.email ?: ""
-                val userName = userEmail.substringBefore("@").replaceFirstChar { it.uppercase() }
-
                 TeacherScreen(
                     lockdownState = lockdownState,
                     innerPadding = innerPadding,
@@ -119,6 +185,9 @@ private fun MainScreen(innerPadding: PaddingValues) {
                     onLogout = {
                         FirebaseAuth.getInstance().signOut()
                         isLoggedIn = false
+                        currentRole = UserRole.STUDENT
+                        userName = ""
+                        userEmail = ""
                     },
                     schoolId = SCHOOL_ID,
                     userName = userName,
@@ -126,15 +195,11 @@ private fun MainScreen(innerPadding: PaddingValues) {
                 )
             }
             UserRole.STUDENT -> {
-                val currentUser = FirebaseAuth.getInstance().currentUser
-                val userEmail = currentUser?.email ?: ""
-                val userName = userEmail.substringBefore("@").replaceFirstChar { it.uppercase() }
-
                 val studentVM: StudentViewModel = viewModel(
                     factory = StudentViewModelFactory(
-                        lockdownRepository = LockdownRepositoryImpl(LocalContext.current),
+                        lockdownRepository = LockdownRepositoryImpl(context),
                         firestoreRepository = FirestoreRepositoryImpl(),
-                        uid = currentUser?.uid ?: "",
+                        uid = FirebaseAuth.getInstance().currentUser?.uid ?: "",
                         schoolId = SCHOOL_ID,
                     ),
                 )
@@ -144,6 +209,9 @@ private fun MainScreen(innerPadding: PaddingValues) {
                     onLogout = {
                         FirebaseAuth.getInstance().signOut()
                         isLoggedIn = false
+                        currentRole = UserRole.STUDENT
+                        userName = ""
+                        userEmail = ""
                     },
                     viewModel = studentVM,
                     userName = userName,
@@ -154,8 +222,10 @@ private fun MainScreen(innerPadding: PaddingValues) {
     } else {
         LoginScreen(
             viewModel = loginVM,
-            onLoginSuccess = { role ->
+            onLoginSuccess = { role, name, email ->
                 currentRole = role
+                userName = name
+                userEmail = email
                 isLoggedIn = true
             },
         )
