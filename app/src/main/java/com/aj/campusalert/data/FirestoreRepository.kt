@@ -46,5 +46,17 @@ interface FirestoreRepository {
      */
     suspend fun getUserSchoolId(uid: String): Result<String>
 
+    /**
+     * Returns the user mapping (schoolId + role) stored at users/{uid}.
+     * This is more efficient than separate schoolId and role lookups.
+     */
+    suspend fun getUserMapping(uid: String): Result<UserMapping>
+
+    /**
+     * Returns the user's display name from their Firestore document.
+     * Looks up schools/{schoolId}/{collection}/{uid} where collection is "student" or "teacher".
+     */
+    suspend fun getUserDisplayName(uid: String, schoolId: String, role: UserRole): Result<String>
+
     suspend fun getAllSchools(): Result<List<School>>
 }

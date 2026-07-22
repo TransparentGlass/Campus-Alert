@@ -202,6 +202,77 @@ class FirestoreRepositoryImpl(
         }
     }
 
+    override suspend fun getUserMapping(uid: String): Result<UserMapping> {
+        return try {
+            val doc = firestore
+                .collection(USER_MAPPINGS_COLLECTION)
+                .document(uid)
+                .get()
+                .await()
+
+            val schoolId = doc.getString(FirestoreFields.SCHOOL_ID)
+            val roleStr = doc.getString("role")
+            if (schoolId != null && roleStr != null) {
+                val role = try {
+                    UserRole.valueOf(roleStr)
+                } catch (e: IllegalArgumentException) {
+                    return Result.failure(Exception("Unknown role: $roleStr"))
+                }
+                Result.success(UserMapping(schoolId = schoolId, role = role))
+            } else {
+                Result.failure(Exception("No mapping found for user $uid"))
+            }
+        } catch (e: FirebaseFirestoreException) {
+            when (e.code) {
+                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
+                    Result.failure(Exception("Permission denied fetching user mapping"))
+                }
+                FirebaseFirestoreException.Code.UNAVAILABLE -> {
+                    Result.failure(Exception("Network error — check your connection"))
+                }
+                else -> {
+                    Result.failure(Exception("Failed to fetch user mapping"))
+                }
+            }
+        }
+    }
+
+    override suspend fun getUserDisplayName(
+        uid: String,
+        schoolId: String,
+        role: UserRole,
+    ): Result<String> {
+        return try {
+            val collectionName = if (role == UserRole.STUDENT) "student" else "teacher"
+            val doc = firestore
+                .collection(FirestoreFields.COLLECTION.SCHOOL)
+                .document(schoolId)
+                .collection(collectionName)
+                .document(uid)
+                .get()
+                .await()
+
+            val name = doc.getString(FirestoreFields.NAME)
+            if (name != null) {
+                Result.success(name)
+            } else {
+                Result.failure(Exception("No name found for user $uid"))
+            }
+        } catch (e: FirebaseFirestoreException) {
+            when (e.code) {
+                FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
+                    Result.failure(Exception("Permission denied fetching user name"))
+                }
+                FirebaseFirestoreException.Code.UNAVAILABLE -> {
+                    Result.failure(Exception("Network error — check your connection"))
+                }
+                else -> {
+                    Result.failure(Exception("Failed to fetch user name"))
+                }
+            }
+        }
+    }
+
     override suspend fun getUserSchoolId(uid: String): Result<String> {
         return try {
             val doc = firestore
