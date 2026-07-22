@@ -80,6 +80,46 @@ class FakeFirestoreRepository : FirestoreRepository {
 
     override suspend fun getAllSchools(): Result<List<School>> = getAllSchoolsResult
 
+    // ---------- getUserMapping ----------
+
+    var getUserMappingResult: Result<com.aj.campusalert.data.UserMapping> =
+        Result.success(com.aj.campusalert.data.UserMapping("SCH-001", UserRole.STUDENT))
+    var lastGetUserMappingUid: String? = null
+
+    override suspend fun getUserMapping(uid: String): Result<com.aj.campusalert.data.UserMapping> {
+        lastGetUserMappingUid = uid
+        return getUserMappingResult
+    }
+
+    // ---------- getUserDisplayName ----------
+
+    var getUserDisplayNameResult: Result<String> = Result.success("Test User")
+    var lastGetUserDisplayNameUid: String? = null
+    var lastGetUserDisplayNameSchoolId: String? = null
+    var lastGetUserDisplayNameRole: UserRole? = null
+
+    override suspend fun getUserDisplayName(
+        uid: String,
+        schoolId: String,
+        role: UserRole,
+    ): Result<String> {
+        lastGetUserDisplayNameUid = uid
+        lastGetUserDisplayNameSchoolId = schoolId
+        lastGetUserDisplayNameRole = role
+        return getUserDisplayNameResult
+    }
+
+    // ---------- findUserAcrossAllSchools ----------
+
+    var findUserAcrossAllSchoolsResult: Result<Pair<String, UserRole>> =
+        Result.failure(Exception("Not found"))
+    var lastFindUserAcrossAllSchoolsUid: String? = null
+
+    override suspend fun findUserAcrossAllSchools(uid: String): Result<Pair<String, UserRole>> {
+        lastFindUserAcrossAllSchoolsUid = uid
+        return findUserAcrossAllSchoolsResult
+    }
+
     // ---------- Existing methods ----------
 
     override suspend fun addUserToDB(

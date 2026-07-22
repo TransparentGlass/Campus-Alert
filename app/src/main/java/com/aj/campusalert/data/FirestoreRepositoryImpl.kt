@@ -335,6 +335,53 @@ class FirestoreRepositoryImpl(
             Result.failure(e)
         }
 
+    override suspend fun findUserAcrossAllSchools(uid: String): Result<Pair<String, UserRole>> {
+        return try {
+            val schoolsSnapshot = firestore
+                .collection(FirestoreFields.COLLECTION.SCHOOL)
+                .get()
+                .await()
+
+            for (schoolDoc in schoolsSnapshot.documents) {
+                val schoolId = schoolDoc.id
+
+                // Check teacher collection first
+                val teacherDoc = firestore
+                    .collection(FirestoreFields.COLLECTION.SCHOOL)
+                    .document(schoolId)
+                    .collection("teacher")
+                    .document(uid)
+                    .get()
+                    .await()
+                if (teacherDoc.exists()) {
+                    return Result.success(Pair(schoolId, UserRole.TEACHER))
+                }
+
+                // Check student collection
+                val studentDoc = firestore
+                    .collection(FirestoreFields.COLLECTION.SCHOOL)
+                    .document(schoolId)
+                    .collection("student")
+                    .document(uid)
+                    .get()
+                    .await()
+                if (studentDoc.exists()) {
+                    return Result.success(Pair(schoolId, UserRole.STUDENT))
+                }
+            }
+
+            Result.failure(Exception("User $uid not found in any school"))
+        } catch (e: FirebaseFirestoreException) {
+            when (e.code) {
+                FirebaseFirestoreException.Code.PERMISSION_DENIED ->
+                    Result.failure(Exception("Permission denied searching across schools"))
+                FirebaseFirestoreException.Code.UNAVAILABLE ->
+                    Result.failure(Exception("Network error — check your connection"))
+                else -> Result.failure(Exception("Failed to find user across schools"))
+            }
+        }
+    }
+
     object FirestoreFields {
         const val FCM_TOKEN = "fcmToken"
         const val PHONE_NUMBER = "phoneNumber"

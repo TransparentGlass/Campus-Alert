@@ -59,4 +59,10 @@ interface FirestoreRepository {
     suspend fun getUserDisplayName(uid: String, schoolId: String, role: UserRole): Result<String>
 
     suspend fun getAllSchools(): Result<List<School>>
+
+    /**
+     * Searches across all schools in the database to find the user's role and school ID.
+     * Used as a fallback when the user mapping at users/{uid} is unavailable.
+     */
+    suspend fun findUserAcrossAllSchools(uid: String): Result<Pair<String, UserRole>>
 }
