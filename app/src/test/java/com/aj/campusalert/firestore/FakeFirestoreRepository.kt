@@ -14,15 +14,12 @@ class FakeFirestoreRepository : FirestoreRepository {
     var addUserToDBResult: Result<String> = Result.success("user-added")
     var getFcmTokenResult: Result<String> = Result.success("fake-fcm-token")
     var updateFcmTokenResult: Result<String> = Result.success("token-updated")
-    var searchSchoolsResult: Result<List<School>> = Result.success(emptyList())
-
     var lastAddUserToDBUser: UserProfile? = null
     var lastAddUserToDBPhoneNumber: String? = null
     var lastAddUserToDBUid: String? = null
     var lastUpdateFcmTokenUser: UserProfile? = null
     var lastUpdateFcmTokenUid: String? = null
     var lastUpdateFcmToken: String? = null
-    var lastSearchSchoolsQuery: String? = null
 
     // ---------- getUserRole ----------
 
@@ -77,6 +74,12 @@ class FakeFirestoreRepository : FirestoreRepository {
         return getUserSchoolIdResult
     }
 
+    // ---------- getAllSchools ----------
+
+    var getAllSchoolsResult: Result<List<School>> = Result.success(emptyList())
+
+    override suspend fun getAllSchools(): Result<List<School>> = getAllSchoolsResult
+
     // ---------- Existing methods ----------
 
     override suspend fun addUserToDB(
@@ -103,8 +106,4 @@ class FakeFirestoreRepository : FirestoreRepository {
         return updateFcmTokenResult
     }
 
-    override suspend fun searchSchools(query: String): Result<List<School>> {
-        lastSearchSchoolsQuery = query
-        return searchSchoolsResult
-    }
 }
