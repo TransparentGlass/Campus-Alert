@@ -149,7 +149,8 @@ class LoginViewModel(
             val result = repository.signIn(form.email, form.password)
             _uiState.value =
                 if (result.isSuccess) {
-                    LoginUiState.Success
+                    val session = result.getOrThrow()
+                    LoginUiState.Success(role = session.role)
                 } else {
                     LoginUiState.Error(
                         authError = result.exceptionOrNull()?.message ?: "Login failed",
@@ -211,7 +212,8 @@ class LoginViewModel(
             )
             _uiState.value =
                 if (result.isSuccess) {
-                    LoginUiState.Success
+                    val session = result.getOrThrow()
+                    LoginUiState.Success(role = session.role)
                 } else {
                     LoginUiState.Error(
                         authError = result.exceptionOrNull()?.message ?: "Sign up failed",

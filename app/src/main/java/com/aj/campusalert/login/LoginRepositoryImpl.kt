@@ -26,19 +26,25 @@ class LoginRepositoryImpl(
     override suspend fun signIn(
         email: String,
         password: String,
-    ): Result<String> {
+    ): Result<UserSession> {
         return try {
             val result = auth.signInWithEmailAndPassword(email, password).await()
             val uid = result.user?.uid ?: return Result.failure(Exception("Login failed - no UID"))
 
-            // TODO: Add update to the database when success
-            // TODO: Implement school id, and Student or Teacher role in the register procedure
-            // Default role teacher; Multiple roles yet to be implemented
+            // TODO: Get actual schoolId from user profile lookup
+            val schoolId = "School 123"
+            val roleResult = firestore.getUserRole(uid, schoolId)
+            val role = roleResult.getOrDefault(UserRole.STUDENT)
+
             val fcmToken = firestore.getFcmToken().getOrNull()
-            val user = UserProfile.Teacher(name = email, schoolID = "SchoolID", uid)
+            val name = email.substringBefore("@").replaceFirstChar { it.uppercase() }
+            val user: UserProfile = when (role) {
+                UserRole.TEACHER -> UserProfile.Teacher(name = email, schoolID = schoolId, uid = uid)
+                UserRole.STUDENT -> UserProfile.Student(name = email, schoolID = schoolId)
+            }
 
             firestore.updateFcmToken(user, uid, fcmToken)
-            Result.success(uid)
+            Result.success(UserSession(uid = uid, role = role, schoolId = schoolId, email = email, name = name))
         } catch (e: FirebaseAuthInvalidCredentialsException) {
             Result.failure(Exception("Invalid email or password format"))
         } catch (e: FirebaseAuthInvalidUserException) {
@@ -56,7 +62,7 @@ class LoginRepositoryImpl(
         schoolId: String,
         phoneNumber: String,
         role: UserRole,
-    ): Result<String> {
+    ): Result<UserSession> {
         return try {
             val result = auth.createUserWithEmailAndPassword(email, password).await()
             val uid =
@@ -72,9 +78,9 @@ class LoginRepositoryImpl(
 
             if (firestoreResult.isFailure) {
                 auth.currentUser?.delete()?.await()
-                firestoreResult
+                Result.failure(firestoreResult.exceptionOrNull() ?: Exception("Sign up failed"))
             } else {
-                Result.success(uid)
+                Result.success(UserSession(uid = uid, role = role, schoolId = schoolId, email = email, name = name))
             }
         } catch (e: FirebaseAuthUserCollisionException) {
             Result.failure(Exception("An account already exists with this email"))

@@ -6,20 +6,22 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * RED Phase — Tests for LoginRepository via FakeLoginRepository.
- * These will fail because LoginRepository doesn't exist yet.
+ * Tests for LoginRepository via FakeLoginRepository.
  */
 class LoginRepositoryTest {
     @Test
-    fun `signIn returns success with uid`() =
+    fun `signIn returns success with user session`() =
         runTest {
             val repo = FakeLoginRepository()
-            repo.signInResult = Result.success("uid-999")
+            val expectedSession = UserSession("uid-999", UserRole.TEACHER, "SCH-001")
+            repo.signInResult = Result.success(expectedSession)
 
             val result = repo.signIn("teacher@school.edu", "password123")
 
             assertTrue(result.isSuccess)
-            assertEquals("uid-999", result.getOrNull())
+            val session = result.getOrNull()
+            assertEquals("uid-999", session?.uid)
+            assertEquals(UserRole.TEACHER, session?.role)
         }
 
     @Test
@@ -45,10 +47,11 @@ class LoginRepositoryTest {
         }
 
     @Test
-    fun `signUp returns success with uid`() =
+    fun `signUp returns success with user session`() =
         runTest {
             val repo = FakeLoginRepository()
-            repo.signUpResult = Result.success("uid-new")
+            val expectedSession = UserSession("uid-new", UserRole.TEACHER, "SCH-001")
+            repo.signUpResult = Result.success(expectedSession)
 
             val result = repo.signUp(
                 email = "newteacher@school.edu",
@@ -61,7 +64,59 @@ class LoginRepositoryTest {
             )
 
             assertTrue(result.isSuccess)
-            assertEquals("uid-new", result.getOrNull())
+            val session = result.getOrNull()
+            assertEquals("uid-new", session?.uid)
+            assertEquals(UserRole.TEACHER, session?.role)
+        }
+
+    @Test
+    fun `signIn session includes email when populated`() =
+        runTest {
+            val repo = FakeLoginRepository()
+            val expectedSession = UserSession(
+                uid = "uid-999",
+                role = UserRole.TEACHER,
+                schoolId = "SCH-001",
+                email = "teacher@school.edu",
+                name = "Teacher",
+            )
+            repo.signInResult = Result.success(expectedSession)
+
+            val result = repo.signIn("teacher@school.edu", "password123")
+
+            assertTrue(result.isSuccess)
+            val session = result.getOrNull()
+            assertEquals("teacher@school.edu", session?.email)
+            assertEquals("Teacher", session?.name)
+        }
+
+    @Test
+    fun `signUp session includes email and name when populated`() =
+        runTest {
+            val repo = FakeLoginRepository()
+            val expectedSession = UserSession(
+                uid = "uid-new",
+                role = UserRole.STUDENT,
+                schoolId = "SCH-001",
+                email = "jane@school.edu",
+                name = "Jane Smith",
+            )
+            repo.signUpResult = Result.success(expectedSession)
+
+            val result = repo.signUp(
+                email = "jane@school.edu",
+                password = "StrongPass1",
+                firstName = "Jane",
+                lastName = "Smith",
+                schoolId = "SCH-001",
+                phoneNumber = "09123456789",
+                role = UserRole.STUDENT,
+            )
+
+            assertTrue(result.isSuccess)
+            val session = result.getOrNull()
+            assertEquals("jane@school.edu", session?.email)
+            assertEquals("Jane Smith", session?.name)
         }
 
     @Test

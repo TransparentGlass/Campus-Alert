@@ -4,7 +4,7 @@ interface LoginRepository {
     suspend fun signIn(
         email: String,
         password: String,
-    ): Result<String>
+    ): Result<UserSession>
 
     suspend fun signUp(
         email: String,
@@ -14,7 +14,7 @@ interface LoginRepository {
         schoolId: String,
         phoneNumber: String,
         role: UserRole,
-    ): Result<String>
+    ): Result<UserSession>
 
     suspend fun forgotPassword(email: String): Result<Unit>
 
