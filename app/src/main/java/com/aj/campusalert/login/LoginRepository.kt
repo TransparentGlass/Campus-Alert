@@ -23,4 +23,13 @@ interface LoginRepository {
     suspend fun getRememberMe(): Boolean
 
     suspend fun getAllSchools(): Result<List<School>>
+
+    /** Save user session locally for persistence across app restarts */
+    suspend fun saveSession(session: UserSession)
+
+    /** Restore saved session, returns null if no saved session exists */
+    suspend fun restoreSession(): UserSession?
+
+    /** Clear saved session on logout */
+    suspend fun clearSession()
 }

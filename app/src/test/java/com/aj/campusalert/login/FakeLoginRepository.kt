@@ -60,6 +60,20 @@ class FakeLoginRepository : LoginRepository {
 
     override suspend fun getRememberMe(): Boolean = getRememberMeResult
 
+    // ---------- Session Persistence ----------
+
+    var savedSession: UserSession? = null
+
+    override suspend fun saveSession(session: UserSession) {
+        savedSession = session
+    }
+
+    override suspend fun restoreSession(): UserSession? = savedSession
+
+    override suspend fun clearSession() {
+        savedSession = null
+    }
+
     var searchSchoolsResult: Result<List<School>> = Result.success(emptyList())
     var lastSearchSchoolsQuery: String? = null
 

@@ -2,6 +2,7 @@ package com.aj.campusalert.login
 
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -173,5 +174,40 @@ class LoginRepositoryTest {
             val result = repo.getRememberMe()
 
             assertTrue(result)
+        }
+
+    @Test
+    fun `saveSession and restoreSession persist user session`() =
+        runTest {
+            val repo = FakeLoginRepository()
+            val session = UserSession(
+                uid = "uid-999",
+                role = UserRole.TEACHER,
+                schoolId = "SCH-001",
+                email = "teacher@school.edu",
+                name = "John Doe",
+            )
+
+            repo.saveSession(session)
+            val restored = repo.restoreSession()
+
+            assertEquals("uid-999", restored?.uid)
+            assertEquals(UserRole.TEACHER, restored?.role)
+            assertEquals("SCH-001", restored?.schoolId)
+            assertEquals("teacher@school.edu", restored?.email)
+            assertEquals("John Doe", restored?.name)
+        }
+
+    @Test
+    fun `clearSession removes saved session`() =
+        runTest {
+            val repo = FakeLoginRepository()
+            val session = UserSession("uid-999", UserRole.TEACHER, "SCH-001")
+
+            repo.saveSession(session)
+            repo.clearSession()
+            val restored = repo.restoreSession()
+
+            assertNull("Session should be null after clearing", restored)
         }
 }

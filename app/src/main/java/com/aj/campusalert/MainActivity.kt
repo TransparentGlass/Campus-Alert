@@ -31,12 +31,14 @@ import com.aj.campusalert.login.LoginRepositoryImpl
 import com.aj.campusalert.login.LoginScreen
 import com.aj.campusalert.login.LoginViewModelFactory
 import com.aj.campusalert.login.UserRole
+import com.aj.campusalert.login.UserSession
 import com.aj.campusalert.student.StudentScreen
 import com.aj.campusalert.student.StudentViewModel
 import com.aj.campusalert.student.StudentViewModelFactory
 import com.aj.campusalert.teacher.TeacherScreen
 import com.aj.campusalert.ui.theme.CampusAlertTheme
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
 
 private const val SCHOOL_ID = "School 123"
 
@@ -93,6 +95,8 @@ private fun MainScreen(innerPadding: PaddingValues) {
     val context = LocalContext.current
     val firestoreRepo = remember { FirestoreRepositoryImpl() }
 
+    val repo = remember { LoginRepositoryImpl(context) }
+
     val lockdownVM: LockdownViewModel =
         viewModel(
             factory =
@@ -102,7 +106,7 @@ private fun MainScreen(innerPadding: PaddingValues) {
         )
     val loginVM: com.aj.campusalert.login.LoginViewModel =
         viewModel(
-            factory = LoginViewModelFactory(LoginRepositoryImpl(context)),
+            factory = LoginViewModelFactory(repo),
         )
 
     var isLoggedIn by remember { mutableStateOf(false) }
@@ -114,8 +118,24 @@ private fun MainScreen(innerPadding: PaddingValues) {
     val lockdownState by lockdownVM.isLockdownActive.collectAsState()
     val coroutineScope = rememberCoroutineScope()
 
-    // Check for existing Firebase session on app start (Bug 4 fix)
+    // Check for existing session on app start using DataStore + FirebaseAuth
     LaunchedEffect(Unit) {
+        // First try restoring from DataStore (fast, no network)
+        val savedSession = repo.restoreSession()
+        if (savedSession != null) {
+            // Verify Firebase session is still valid
+            val currentUser = FirebaseAuth.getInstance().currentUser
+            if (currentUser != null && currentUser.uid == savedSession.uid) {
+                currentRole = savedSession.role
+                userName = savedSession.name
+                userEmail = savedSession.email
+                isLoggedIn = true
+                isCheckingSession = false
+                return@LaunchedEffect
+            }
+        }
+
+        // Fallback: check Firebase auth directly
         val currentUser = FirebaseAuth.getInstance().currentUser
         if (currentUser != null) {
             val email = currentUser.email ?: ""
@@ -127,7 +147,6 @@ private fun MainScreen(innerPadding: PaddingValues) {
                 val m = mapping.getOrThrow()
                 currentRole = m.role
 
-                // Fetch the real stored name
                 val nameResult = firestoreRepo.getUserDisplayName(uid, m.schoolId, m.role)
                 if (nameResult.isSuccess) {
                     userName = nameResult.getOrThrow()
@@ -135,12 +154,31 @@ private fun MainScreen(innerPadding: PaddingValues) {
                     userName = email.substringBefore("@").replaceFirstChar { it.uppercase() }
                 }
                 isLoggedIn = true
+
+                // Save to DataStore for next app launch
+                repo.saveSession(UserSession(uid, m.role, m.schoolId, email, userName))
             } else {
                 // Fallback: try legacy schoolId + role lookups
-                val schoolId = firestoreRepo.getUserSchoolId(uid)
-                    .getOrElse { SCHOOL_ID }
-                val role = firestoreRepo.getUserRole(uid, schoolId)
-                    .getOrDefault(UserRole.STUDENT)
+                var schoolId = firestoreRepo.getUserSchoolId(uid)
+                    .getOrElse { "" }
+                var role = if (schoolId.isNotBlank()) {
+                    firestoreRepo.getUserRole(uid, schoolId).getOrNull()
+                } else {
+                    null
+                }
+
+                // Final fallback: search across all schools
+                if (schoolId.isBlank() || role == null) {
+                    val findResult = firestoreRepo.findUserAcrossAllSchools(uid)
+                    if (findResult.isSuccess) {
+                        val (foundSchoolId, foundRole) = findResult.getOrThrow()
+                        schoolId = foundSchoolId
+                        role = foundRole
+                    }
+                }
+
+                if (schoolId.isBlank()) schoolId = SCHOOL_ID
+                if (role == null) role = UserRole.STUDENT
                 currentRole = role
 
                 val nameResult = firestoreRepo.getUserDisplayName(uid, schoolId, role)
@@ -150,6 +188,15 @@ private fun MainScreen(innerPadding: PaddingValues) {
                     userName = email.substringBefore("@").replaceFirstChar { it.uppercase() }
                 }
                 isLoggedIn = true
+
+                // Save to DataStore
+                repo.saveSession(UserSession(uid, role, schoolId, email, userName))
+            }
+        } else {
+            // No Firebase session — clear stale DataStore session if any
+            val staleSession = repo.restoreSession()
+            if (staleSession != null) {
+                repo.clearSession()
             }
         }
         isCheckingSession = false
@@ -184,6 +231,8 @@ private fun MainScreen(innerPadding: PaddingValues) {
                     coroutineScope = coroutineScope,
                     onLogout = {
                         FirebaseAuth.getInstance().signOut()
+                        loginVM.resetState()
+                        coroutineScope.launch { repo.clearSession() }
                         isLoggedIn = false
                         currentRole = UserRole.STUDENT
                         userName = ""
@@ -208,6 +257,8 @@ private fun MainScreen(innerPadding: PaddingValues) {
                     innerPadding = innerPadding,
                     onLogout = {
                         FirebaseAuth.getInstance().signOut()
+                        loginVM.resetState()
+                        coroutineScope.launch { repo.clearSession() }
                         isLoggedIn = false
                         currentRole = UserRole.STUDENT
                         userName = ""
@@ -227,6 +278,21 @@ private fun MainScreen(innerPadding: PaddingValues) {
                 userName = name
                 userEmail = email
                 isLoggedIn = true
+                // Save session for persistence across app restarts
+                val currentUser = FirebaseAuth.getInstance().currentUser
+                if (currentUser != null) {
+                    coroutineScope.launch {
+                        repo.saveSession(
+                            UserSession(
+                                uid = currentUser.uid,
+                                role = role,
+                                schoolId = SCHOOL_ID,
+                                email = email,
+                                name = name,
+                            )
+                        )
+                    }
+                }
             },
         )
     }

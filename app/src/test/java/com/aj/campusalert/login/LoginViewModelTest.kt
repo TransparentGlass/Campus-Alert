@@ -517,6 +517,24 @@ class LoginViewModelTest {
         assertTrue("State should be Idle after reset", viewModel.uiState.value is LoginUiState.Idle)
     }
 
+    @Test
+    fun `resetState after signIn success clears the Success state`() =
+        runTest {
+            repo.signInResult = Result.success(UserSession("uid-123", UserRole.TEACHER, "SCH-001", "teacher@school.edu", "John"))
+            val viewModel = LoginViewModel(repo)
+
+            viewModel.onEmailChanged("teacher@school.edu")
+            viewModel.onPasswordChanged("password123")
+            viewModel.signIn()
+            advanceUntilIdle()
+
+            assertTrue("State should be Success after sign-in", viewModel.uiState.value is LoginUiState.Success)
+
+            viewModel.resetState()
+
+            assertTrue("State should be Idle after reset", viewModel.uiState.value is LoginUiState.Idle)
+        }
+
     // --- Form State ---
 
     @Test
