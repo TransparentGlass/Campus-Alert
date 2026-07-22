@@ -151,7 +151,7 @@ class LoginViewModel(
             _uiState.value =
                 if (result.isSuccess) {
                     val session = result.getOrThrow()
-                    LoginUiState.Success(role = session.role)
+                    LoginUiState.Success(role = session.role, userName = session.name, userEmail = session.email)
                 } else {
                     LoginUiState.Error(
                         authError = result.exceptionOrNull()?.message ?: "Login failed",
@@ -218,7 +218,7 @@ class LoginViewModel(
             _uiState.value =
                 if (result.isSuccess) {
                     val session = result.getOrThrow()
-                    LoginUiState.Success(role = session.role)
+                    LoginUiState.Success(role = session.role, userName = session.name, userEmail = session.email)
                 } else {
                     LoginUiState.Error(
                         authError = result.exceptionOrNull()?.message ?: "Sign up failed",

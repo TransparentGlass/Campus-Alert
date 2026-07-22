@@ -31,20 +31,25 @@ class LoginRepositoryImpl(
             val result = auth.signInWithEmailAndPassword(email, password).await()
             val uid = result.user?.uid ?: return Result.failure(Exception("Login failed - no UID"))
 
-            // Look up the user's school mapping (stored during sign-up)
-            val schoolId = firestore.getUserSchoolId(uid)
-                .getOrElse { "School 123" } // fallback for legacy accounts
-            val roleResult = firestore.getUserRole(uid, schoolId)
-            val role = roleResult.getOrDefault(UserRole.STUDENT)
+            // Look up user mapping (schoolId + role) stored at users/{uid} during sign-up
+            val mapping = firestore.getUserMapping(uid)
+            val schoolId = mapping.getOrNull()?.schoolId
+                ?: firestore.getUserSchoolId(uid).getOrElse { "School 123" }
+            val role = mapping.getOrNull()?.role
+                ?: firestore.getUserRole(uid, schoolId).getOrDefault(UserRole.STUDENT)
+
+            // Fetch real display name from Firestore
+            val displayName = firestore.getUserDisplayName(uid, schoolId, role)
+                .getOrElse { email.substringBefore("@").replaceFirstChar { it.uppercase() } }
+
             val fcmToken = firestore.getFcmToken().getOrNull()
-            val name = email.substringBefore("@").replaceFirstChar { it.uppercase() }
             val user: UserProfile = when (role) {
-                UserRole.TEACHER -> UserProfile.Teacher(name = email, schoolID = schoolId, uid = uid)
-                UserRole.STUDENT -> UserProfile.Student(name = email, schoolID = schoolId)
+                UserRole.TEACHER -> UserProfile.Teacher(name = displayName, schoolID = schoolId, uid = uid)
+                UserRole.STUDENT -> UserProfile.Student(name = displayName, schoolID = schoolId)
             }
 
             firestore.updateFcmToken(user, uid, fcmToken)
-            Result.success(UserSession(uid = uid, role = role, schoolId = schoolId, email = email, name = name))
+            Result.success(UserSession(uid = uid, role = role, schoolId = schoolId, email = email, name = displayName))
         } catch (e: FirebaseAuthInvalidCredentialsException) {
             Result.failure(Exception("Invalid email or password format"))
         } catch (e: FirebaseAuthInvalidUserException) {
