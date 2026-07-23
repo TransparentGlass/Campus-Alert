@@ -27,6 +27,7 @@ sealed class LoginUiState {
         val role: UserRole,
         val userName: String = "",
         val userEmail: String = "",
+        val schoolId: String = "",
     ) : LoginUiState() {
         override val isLoading: Boolean = false
         override val emailError: String? = null

@@ -59,7 +59,7 @@ import com.aj.campusalert.ui.theme.AppIcons
 @Composable
 fun LoginScreen(
     viewModel: LoginViewModel,
-    onLoginSuccess: (role: UserRole, userName: String, userEmail: String) -> Unit,
+    onLoginSuccess: (role: UserRole, userName: String, userEmail: String, schoolId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -72,7 +72,7 @@ fun LoginScreen(
     LaunchedEffect(uiState) {
         if (uiState is LoginUiState.Success) {
             val success = uiState as LoginUiState.Success
-            onLoginSuccess(success.role, success.userName, success.userEmail)
+            onLoginSuccess(success.role, success.userName, success.userEmail, success.schoolId)
         }
     }
 
