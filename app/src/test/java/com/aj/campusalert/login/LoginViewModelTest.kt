@@ -329,6 +329,7 @@ class LoginViewModelTest {
             val state = viewModel.uiState.value
             assertTrue("State should be Success on successful sign-in", state is LoginUiState.Success)
             assertEquals(UserRole.TEACHER, (state as LoginUiState.Success).role)
+            assertEquals("SCH-001", state.schoolId)
         }
 
     @Test
@@ -404,6 +405,7 @@ class LoginViewModelTest {
             val state = viewModel.uiState.value
             assertTrue("State should be Success on sign-up", state is LoginUiState.Success)
             assertEquals(UserRole.STUDENT, (state as LoginUiState.Success).role)
+            assertEquals("SCH-042", state.schoolId)
         }
 
     @Test
