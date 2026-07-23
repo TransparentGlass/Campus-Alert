@@ -313,7 +313,8 @@ class FirestoreRepositoryImpl(
                 .document(uid)
                 .set(mapOf(
                     FirestoreFields.SCHOOL_ID to schoolId,
-                    "role" to role.name,
+                    FirestoreFields.ROLE to role.name,
+                    FirestoreFields.CREATED_AT to FieldValue.serverTimestamp(),
                 ))
                 .await()
         } catch (e: Exception) {
@@ -393,6 +394,7 @@ class FirestoreRepositoryImpl(
         const val CAN_TRIGGER = "canTrigger"
         const val CREATED_AT = "createdAt"
         const val SCHOOL_ID = "schoolId"
+        const val ROLE = "role"
 
         object COLLECTION {
             const val SCHOOL = "schools"
