@@ -1,7 +1,13 @@
 package com.aj.campusalert.data
 
 import com.aj.campusalert.data.FirestoreRepositoryImpl.FirestoreFields
+import com.aj.campusalert.login.UserRole
 import com.google.firebase.firestore.FieldValue
+
+data class UserMapping(
+    val schoolId: String,
+    val role: UserRole,
+)
 
 sealed class UserProfile {
     abstract val mySchoolID: String

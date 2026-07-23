@@ -23,7 +23,11 @@ sealed class LoginUiState {
         override val authError: String? = null
     }
 
-    data object Success : LoginUiState() {
+    data class Success(
+        val role: UserRole,
+        val userName: String = "",
+        val userEmail: String = "",
+    ) : LoginUiState() {
         override val isLoading: Boolean = false
         override val emailError: String? = null
         override val passwordError: String? = null

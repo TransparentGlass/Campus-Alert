@@ -7,8 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * RED Phase — Tests for LoginUiState.
- * These will fail because LoginUiState doesn't exist yet.
+ * Tests for LoginUiState.
  */
 class LoginUiStateTest {
     @Test
@@ -32,10 +31,22 @@ class LoginUiStateTest {
 
     @Test
     fun `LoginUiState Success is not loading and has no errors`() {
-        val state = LoginUiState.Success
+        val state = LoginUiState.Success(role = UserRole.STUDENT)
         assertFalse("Success state should not be loading", state.isLoading)
         assertNull("Success state should have no email error", state.emailError)
         assertNull("Success state should have no auth error", state.authError)
+    }
+
+    @Test
+    fun `LoginUiState Success carries user role`() {
+        val state = LoginUiState.Success(role = UserRole.STUDENT)
+        assertEquals(UserRole.STUDENT, state.role)
+    }
+
+    @Test
+    fun `LoginUiState Success carries teacher role`() {
+        val state = LoginUiState.Success(role = UserRole.TEACHER)
+        assertEquals(UserRole.TEACHER, state.role)
     }
 
     @Test
