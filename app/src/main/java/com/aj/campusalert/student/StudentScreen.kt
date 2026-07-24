@@ -69,6 +69,7 @@ fun StudentScreen(
             StudentLockdownAlert(
                 reportedStatus = uiState.reportedStatus,
                 onReportStatus = { viewModel.reportStatus(it) },
+                submitState = uiState.submitState
             )
         } else {
             when (selectedTab) {

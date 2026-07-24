@@ -1,5 +1,6 @@
 package com.aj.campusalert.student
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -11,19 +12,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+enum class SubmitState { IDLE, PENDING, SUCCESS, ERROR }
 data class StudentUiState(
     val isLockdownActive: Boolean = false,
     val reportedStatus: String? = null,
     val emergencyContacts: List<EmergencyContact> = emptyList(),
     val isLoading: Boolean = false,
+    val submitState: SubmitState = SubmitState.IDLE,
 )
 
 class StudentViewModel(
     private val lockdownRepository: LockdownRepository,
     private val firestoreRepository: FirestoreRepository,
-    private val uid: String = "",
-    private val schoolId: String = "",
-) : ViewModel() {
+    private val uid: String,
+    private val schoolId: String,
+
+    ) : ViewModel() {
     private val _uiState = MutableStateFlow(StudentUiState())
     val uiState: StateFlow<StudentUiState> = _uiState.asStateFlow()
 
@@ -49,10 +53,29 @@ class StudentViewModel(
     }
 
     fun reportStatus(status: String?) {
-        _uiState.value = _uiState.value.copy(reportedStatus = status)
-        if (status != null && uid.isNotBlank() && schoolId.isNotBlank()) {
-            viewModelScope.launch {
-                firestoreRepository.updateStudentStatus(schoolId, uid, status)
+        /*Add in flight guard to prevent multiple updates*/
+        if (uiState.value.submitState == SubmitState.PENDING) return
+        if (status == null || uid.isBlank() || schoolId.isBlank()) return
+
+        val prevStatus = uiState.value.reportedStatus
+
+        _uiState.value =
+            _uiState.value.copy(reportedStatus = status, submitState = SubmitState.PENDING)
+
+        viewModelScope.launch {
+            val result = firestoreRepository.updateStudentStatus(schoolId, uid, status)
+
+            if (result.isFailure) {
+                /*Revert to previous status if failed*/
+                _uiState.value =
+                    _uiState.value.copy(submitState = SubmitState.ERROR, reportedStatus = prevStatus)
+                Log.e(
+                    "StudentViewModel",
+                    "Failed to update student status",
+                    result.exceptionOrNull(),
+                )
+            } else {
+                _uiState.value = _uiState.value.copy(submitState = SubmitState.SUCCESS)
             }
         }
     }
