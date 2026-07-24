@@ -12,7 +12,6 @@ import org.junit.Test
  * Written first (RED phase) to validate data class behavior.
  */
 class StudentUiStateTest {
-
     @Test
     fun `default state has isLockdownActive false`() {
         val state = StudentUiState()
@@ -51,10 +50,11 @@ class StudentUiStateTest {
 
     @Test
     fun `copy with emergency contacts`() {
-        val contacts = listOf(
-            EmergencyContact("Security", "911"),
-            EmergencyContact("Health", "112"),
-        )
+        val contacts =
+            listOf(
+                EmergencyContact("Security", "911"),
+                EmergencyContact("Health", "112"),
+            )
         val state = StudentUiState().copy(emergencyContacts = contacts)
         assertEquals(2, state.emergencyContacts.size)
         assertEquals("Security", state.emergencyContacts[0].label)
@@ -69,12 +69,13 @@ class StudentUiStateTest {
 
     @Test
     fun `copy preserves other fields`() {
-        val original = StudentUiState(
-            isLockdownActive = true,
-            reportedStatus = "trapped",
-            emergencyContacts = listOf(EmergencyContact("Police", "117")),
-            isLoading = true,
-        )
+        val original =
+            StudentUiState(
+                isLockdownActive = true,
+                reportedStatus = "trapped",
+                emergencyContacts = listOf(EmergencyContact("Police", "117")),
+                isLoading = true,
+            )
         val copy = original.copy(isLockdownActive = false)
         assertEquals("trapped", copy.reportedStatus)
         assertEquals("Police", copy.emergencyContacts[0].label)

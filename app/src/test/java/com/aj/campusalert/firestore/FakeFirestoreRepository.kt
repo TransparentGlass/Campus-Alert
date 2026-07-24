@@ -83,7 +83,10 @@ class FakeFirestoreRepository : FirestoreRepository {
     // ---------- getUserMapping ----------
 
     var getUserMappingResult: Result<com.aj.campusalert.data.UserMapping> =
-        Result.success(com.aj.campusalert.data.UserMapping("SCH-001", UserRole.STUDENT))
+        Result.success(
+            com.aj.campusalert.data
+                .UserMapping("SCH-001", UserRole.STUDENT),
+        )
     var lastGetUserMappingUid: String? = null
 
     override suspend fun getUserMapping(uid: String): Result<com.aj.campusalert.data.UserMapping> {
@@ -145,5 +148,4 @@ class FakeFirestoreRepository : FirestoreRepository {
         lastUpdateFcmToken = fcmToken
         return updateFcmTokenResult
     }
-
 }

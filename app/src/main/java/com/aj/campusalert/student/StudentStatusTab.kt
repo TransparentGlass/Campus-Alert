@@ -17,9 +17,10 @@ fun StudentStatusTab(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -33,14 +34,16 @@ fun StudentStatusTab(
         if (!isLockdownActive) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                ),
+                colors =
+                    CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    ),
             ) {
                 Column(
-                    modifier = Modifier
-                        .padding(24.dp)
-                        .fillMaxWidth(),
+                    modifier =
+                        Modifier
+                            .padding(24.dp)
+                            .fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
@@ -90,9 +93,10 @@ fun StudentStatusTab(
                 Spacer(modifier = Modifier.height(24.dp))
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    ),
+                    colors =
+                        CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        ),
                 ) {
                     Text(
                         text = "✓ Status reported: ${
@@ -120,13 +124,15 @@ private fun StatusReportButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(64.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (isSelected) color else color.copy(alpha = 0.15f),
-            contentColor = if (isSelected) Color.White else color,
-        ),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(64.dp),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = if (isSelected) color else color.copy(alpha = 0.15f),
+                contentColor = if (isSelected) Color.White else color,
+            ),
         shape = MaterialTheme.shapes.large,
     ) {
         Text(

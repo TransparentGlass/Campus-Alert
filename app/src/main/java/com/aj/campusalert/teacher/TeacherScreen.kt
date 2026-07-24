@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,9 +77,10 @@ fun TeacherScreen(
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                    ),
+                    colors =
+                        TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
                 )
             },
             modifier = modifier.padding(innerPadding),
@@ -106,9 +106,10 @@ fun TeacherScreen(
                             )
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                    ),
+                    colors =
+                        TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
                 )
             },
             modifier = modifier.padding(innerPadding),
@@ -116,10 +117,11 @@ fun TeacherScreen(
             if (lockdownState) {
                 // Lockdown active — show banner instead of panic button
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .padding(16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .padding(16.dp),
                 ) {
                     TeacherLockdownBanner(
                         onDeactivate = {
@@ -156,20 +158,22 @@ fun TeacherScreen(
             } else {
                 // Normal — show panic button
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(padding),
                     contentAlignment = Alignment.Center,
                 ) {
                     HoldToActivateButton(
-                        config = HoldToActivateButtonConfig(
-                            title = "Emergency Alert",
-                            description = "Hold to notify campus security",
-                            color = MaterialTheme.colorScheme.primary,
-                            centerText = "HOLD",
-                            durationMs = 3000L,
-                            size = 200.dp,
-                        ),
+                        config =
+                            HoldToActivateButtonConfig(
+                                title = "Emergency Alert",
+                                description = "Hold to notify campus security",
+                                color = MaterialTheme.colorScheme.primary,
+                                centerText = "HOLD",
+                                durationMs = 3000L,
+                                size = 200.dp,
+                            ),
                         onHoldStart = {
                             Log.d(TAG, "Hold started")
                         },

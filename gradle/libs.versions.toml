@@ -12,6 +12,8 @@ firebaseMessagingKtx = "25.1.0"
 junitKtx = "1.3.0"
 ktlint = "14.2.0"
 detekt = "1.23.8"
+appcompat = "1.7.1"
+material = "1.14.0"
 
 
 [libraries]
@@ -30,6 +32,8 @@ androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-junit-ktx = { group = "androidx.test.ext", name = "junit-ktx", version.ref = "junitKtx" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 
 
 

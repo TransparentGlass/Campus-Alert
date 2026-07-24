@@ -38,8 +38,6 @@ android {
     buildFeatures {
         compose = true
     }
-
-
 }
 
 dependencies {
@@ -79,4 +77,3 @@ dependencies {
     androidTestImplementation("androidx.test:rules:1.6.1")
     testImplementation("io.mockk:mockk:1.13.8")
 }
-

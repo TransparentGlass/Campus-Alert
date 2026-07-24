@@ -75,13 +75,14 @@ class LoginRepositoryTest {
     fun `signIn session includes email when populated`() =
         runTest {
             val repo = FakeLoginRepository()
-            val expectedSession = UserSession(
-                uid = "uid-999",
-                role = UserRole.TEACHER,
-                schoolId = "SCH-001",
-                email = "teacher@school.edu",
-                name = "Teacher",
-            )
+            val expectedSession =
+                UserSession(
+                    uid = "uid-999",
+                    role = UserRole.TEACHER,
+                    schoolId = "SCH-001",
+                    email = "teacher@school.edu",
+                    name = "Teacher",
+                )
             repo.signInResult = Result.success(expectedSession)
 
             val result = repo.signIn("teacher@school.edu", "password123")
@@ -96,24 +97,26 @@ class LoginRepositoryTest {
     fun `signUp session includes email and name when populated`() =
         runTest {
             val repo = FakeLoginRepository()
-            val expectedSession = UserSession(
-                uid = "uid-new",
-                role = UserRole.STUDENT,
-                schoolId = "SCH-001",
-                email = "jane@school.edu",
-                name = "Jane Smith",
-            )
+            val expectedSession =
+                UserSession(
+                    uid = "uid-new",
+                    role = UserRole.STUDENT,
+                    schoolId = "SCH-001",
+                    email = "jane@school.edu",
+                    name = "Jane Smith",
+                )
             repo.signUpResult = Result.success(expectedSession)
 
-            val result = repo.signUp(
-                email = "jane@school.edu",
-                password = "StrongPass1",
-                firstName = "Jane",
-                lastName = "Smith",
-                schoolId = "SCH-001",
-                phoneNumber = "09123456789",
-                role = UserRole.STUDENT,
-            )
+            val result =
+                repo.signUp(
+                    email = "jane@school.edu",
+                    password = "StrongPass1",
+                    firstName = "Jane",
+                    lastName = "Smith",
+                    schoolId = "SCH-001",
+                    phoneNumber = "09123456789",
+                    role = UserRole.STUDENT,
+                )
 
             assertTrue(result.isSuccess)
             val session = result.getOrNull()
@@ -180,13 +183,14 @@ class LoginRepositoryTest {
     fun `saveSession and restoreSession persist user session`() =
         runTest {
             val repo = FakeLoginRepository()
-            val session = UserSession(
-                uid = "uid-999",
-                role = UserRole.TEACHER,
-                schoolId = "SCH-001",
-                email = "teacher@school.edu",
-                name = "John Doe",
-            )
+            val session =
+                UserSession(
+                    uid = "uid-999",
+                    role = UserRole.TEACHER,
+                    schoolId = "SCH-001",
+                    email = "teacher@school.edu",
+                    name = "John Doe",
+                )
 
             repo.saveSession(session)
             val restored = repo.restoreSession()

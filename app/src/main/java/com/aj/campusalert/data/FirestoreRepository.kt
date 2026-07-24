@@ -52,7 +52,11 @@ interface FirestoreRepository {
      * Returns the user's display name from their Firestore document.
      * Looks up schools/{schoolId}/{collection}/{uid} where collection is "student" or "teacher".
      */
-    suspend fun getUserDisplayName(uid: String, schoolId: String, role: UserRole): Result<String>
+    suspend fun getUserDisplayName(
+        uid: String,
+        schoolId: String,
+        role: UserRole,
+    ): Result<String>
 
     suspend fun getAllSchools(): Result<List<School>>
 

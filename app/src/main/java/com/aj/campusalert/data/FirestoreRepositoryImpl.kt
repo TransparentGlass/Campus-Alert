@@ -43,12 +43,13 @@ class FirestoreRepositoryImpl(
 
             return Result.success("Successfully added to the database")
         } catch (e: FirebaseFirestoreException) {
-            val message = when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
-                FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
-                else -> "Failed to update status"
-            }
-            Result.failure(Exception(message, e))  // e preserved as cause
+            val message =
+                when (e.code) {
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
+                    FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
+                    else -> "Failed to update status"
+                }
+            Result.failure(Exception(message, e)) // e preserved as cause
         }
     }
 
@@ -80,11 +81,12 @@ class FirestoreRepositoryImpl(
 
             Result.success("Updated")
         } catch (e: FirebaseFirestoreException) {
-            val message = when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
-                FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
-                else -> "Failed to update status"
-            }
+            val message =
+                when (e.code) {
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
+                    FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
+                    else -> "Failed to update status"
+                }
             Result.failure(Exception(message, e))
         }
     }
@@ -95,36 +97,39 @@ class FirestoreRepositoryImpl(
     ): Result<UserRole> {
         return try {
             // Check teacher collection first
-            val teacherDoc = firestore
-                .collection(FirestoreFields.COLLECTION.SCHOOL)
-                .document(schoolId)
-                .collection("teacher")
-                .document(uid)
-                .get()
-                .await()
+            val teacherDoc =
+                firestore
+                    .collection(FirestoreFields.COLLECTION.SCHOOL)
+                    .document(schoolId)
+                    .collection("teacher")
+                    .document(uid)
+                    .get()
+                    .await()
 
             if (teacherDoc.exists()) return Result.success(UserRole.TEACHER)
 
             // Check student collection
-            val studentDoc = firestore
-                .collection(FirestoreFields.COLLECTION.SCHOOL)
-                .document(schoolId)
-                .collection("student")
-                .document(uid)
-                .get()
-                .await()
+            val studentDoc =
+                firestore
+                    .collection(FirestoreFields.COLLECTION.SCHOOL)
+                    .document(schoolId)
+                    .collection("student")
+                    .document(uid)
+                    .get()
+                    .await()
 
             if (studentDoc.exists()) return Result.success(UserRole.STUDENT)
 
             // Fallback — safe default (no trigger access)
             Result.success(UserRole.STUDENT)
         } catch (e: FirebaseFirestoreException) {
-            val message = when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
-                FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
-                else -> "Failed to update status"
-            }
-            Result.failure(Exception(message, e))  // e preserved as cause
+            val message =
+                when (e.code) {
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
+                    FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
+                    else -> "Failed to update status"
+                }
+            Result.failure(Exception(message, e)) // e preserved as cause
         }
     }
 
@@ -132,27 +137,31 @@ class FirestoreRepositoryImpl(
         schoolId: String,
         uid: String,
         status: String,
-    ): Result<Unit> {
-        return try {
+    ): Result<Unit> =
+        try {
             val batch = firestore.batch()
-            val studentRef = firestore
-                .collection(FirestoreFields.COLLECTION.SCHOOL)
-                .document(schoolId)
-                .collection("student")
-                .document(uid)
+            val studentRef =
+                firestore
+                    .collection(FirestoreFields.COLLECTION.SCHOOL)
+                    .document(schoolId)
+                    .collection("student")
+                    .document(uid)
 
-            val historyRef = firestore
-                .collection(FirestoreFields.COLLECTION.SCHOOL)
-                .document(schoolId)
-                .collection("student")
-                .document(uid)
-                .collection(FirestoreFields.COLLECTION.STATUS_HISTORY)
-                .document()
+            val historyRef =
+                firestore
+                    .collection(FirestoreFields.COLLECTION.SCHOOL)
+                    .document(schoolId)
+                    .collection("student")
+                    .document(uid)
+                    .collection(FirestoreFields.COLLECTION.STATUS_HISTORY)
+                    .document()
 
             batch.update(
                 studentRef,
-                FirestoreFields.LAST_STATUS, status,
-                FirestoreFields.LAST_STATUS_AT, FieldValue.serverTimestamp(),
+                FirestoreFields.LAST_STATUS,
+                status,
+                FirestoreFields.LAST_STATUS_AT,
+                FieldValue.serverTimestamp(),
                 FirestoreFields.LAST_STATUS_LOCATION,
                 GeoPoint(0.0, 0.0),
                 // TODO: Add location
@@ -170,65 +179,70 @@ class FirestoreRepositoryImpl(
             Log.d("FirestoreRepo", "Status updated successfully")
             Result.success(Unit)
         } catch (e: FirebaseFirestoreException) {
-            val message = when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
-                FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
-                else -> "Failed to update status"
-            }
+            val message =
+                when (e.code) {
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
+                    FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
+                    else -> "Failed to update status"
+                }
             Result.failure(Exception(message, e))
         }
-    }
 
-    override suspend fun getEmergencyContacts(schoolId: String): Result<List<EmergencyContact>> {
-        return try {
-            val doc = firestore
-                .collection(FirestoreFields.COLLECTION.SCHOOL)
-                .document(schoolId)
-                .get()
-                .await()
+    override suspend fun getEmergencyContacts(schoolId: String): Result<List<EmergencyContact>> =
+        try {
+            val doc =
+                firestore
+                    .collection(FirestoreFields.COLLECTION.SCHOOL)
+                    .document(schoolId)
+                    .get()
+                    .await()
 
             @Suppress("UNCHECKED_CAST")
-            val contacts = (doc.get("emergencyContacts") as? List<Map<String, String>>)
-                ?.map { EmergencyContact(it["label"] ?: "", it["number"] ?: "") }
-                ?: emptyList()
+            val contacts =
+                (doc.get("emergencyContacts") as? List<Map<String, String>>)
+                    ?.map { EmergencyContact(it["label"] ?: "", it["number"] ?: "") }
+                    ?: emptyList()
 
             Result.success(contacts)
         } catch (e: FirebaseFirestoreException) {
-            val message = when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
-                FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
-                else -> "Failed to update status"
-            }
+            val message =
+                when (e.code) {
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
+                    FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
+                    else -> "Failed to update status"
+                }
             Result.failure(Exception(message, e))
         }
-    }
 
     override suspend fun getUserMapping(uid: String): Result<UserMapping> {
         return try {
-            val doc = firestore
-                .collection(USER_MAPPINGS_COLLECTION)
-                .document(uid)
-                .get()
-                .await()
+            val doc =
+                firestore
+                    .collection(USER_MAPPINGS_COLLECTION)
+                    .document(uid)
+                    .get()
+                    .await()
 
             val schoolId = doc.getString(FirestoreFields.SCHOOL_ID)
             val roleStr = doc.getString("role")
             if (schoolId != null && roleStr != null) {
-                val role = try {
-                    UserRole.valueOf(roleStr)
-                } catch (e: IllegalArgumentException) {
-                    return Result.failure(Exception("Unknown role: $roleStr"))
-                }
+                val role =
+                    try {
+                        UserRole.valueOf(roleStr)
+                    } catch (e: IllegalArgumentException) {
+                        return Result.failure(Exception("Unknown role: $roleStr"))
+                    }
                 Result.success(UserMapping(schoolId = schoolId, role = role))
             } else {
                 Result.failure(Exception("No mapping found for user $uid"))
             }
         } catch (e: FirebaseFirestoreException) {
-            val message = when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
-                FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
-                else -> "Failed to update status"
-            }
+            val message =
+                when (e.code) {
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
+                    FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
+                    else -> "Failed to update status"
+                }
             Result.failure(Exception(message, e))
         }
     }
@@ -237,16 +251,17 @@ class FirestoreRepositoryImpl(
         uid: String,
         schoolId: String,
         role: UserRole,
-    ): Result<String> {
-        return try {
+    ): Result<String> =
+        try {
             val collectionName = if (role == UserRole.STUDENT) "student" else "teacher"
-            val doc = firestore
-                .collection(FirestoreFields.COLLECTION.SCHOOL)
-                .document(schoolId)
-                .collection(collectionName)
-                .document(uid)
-                .get()
-                .await()
+            val doc =
+                firestore
+                    .collection(FirestoreFields.COLLECTION.SCHOOL)
+                    .document(schoolId)
+                    .collection(collectionName)
+                    .document(uid)
+                    .get()
+                    .await()
 
             val name = doc.getString(FirestoreFields.NAME)
             if (name != null) {
@@ -255,22 +270,23 @@ class FirestoreRepositoryImpl(
                 Result.failure(Exception("No name found for user $uid"))
             }
         } catch (e: FirebaseFirestoreException) {
-            val message = when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
-                FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
-                else -> "Failed to update status"
-            }
+            val message =
+                when (e.code) {
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
+                    FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
+                    else -> "Failed to update status"
+                }
             Result.failure(Exception(message, e))
         }
-    }
 
-    override suspend fun getUserSchoolId(uid: String): Result<String> {
-        return try {
-            val doc = firestore
-                .collection(USER_MAPPINGS_COLLECTION)
-                .document(uid)
-                .get()
-                .await()
+    override suspend fun getUserSchoolId(uid: String): Result<String> =
+        try {
+            val doc =
+                firestore
+                    .collection(USER_MAPPINGS_COLLECTION)
+                    .document(uid)
+                    .get()
+                    .await()
 
             val schoolId = doc.getString(FirestoreFields.SCHOOL_ID)
             if (schoolId != null) {
@@ -279,14 +295,14 @@ class FirestoreRepositoryImpl(
                 Result.failure(Exception("No school mapping found for user $uid"))
             }
         } catch (e: FirebaseFirestoreException) {
-            val message = when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
-                FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
-                else -> "Failed to update status"
-            }
+            val message =
+                when (e.code) {
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
+                    FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
+                    else -> "Failed to update status"
+                }
             Result.failure(Exception(message, e))
         }
-    }
 
     private suspend fun storeUserSchoolMapping(
         uid: String,
@@ -303,14 +319,14 @@ class FirestoreRepositoryImpl(
                         FirestoreFields.ROLE to role.name,
                         FirestoreFields.CREATED_AT to FieldValue.serverTimestamp(),
                     ),
-                )
-                .await()
+                ).await()
         } catch (e: FirebaseFirestoreException) {
-            val message = when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
-                FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
-                else -> "Failed to update status"
-            }
+            val message =
+                when (e.code) {
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
+                    FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
+                    else -> "Failed to update status"
+                }
             Log.e("FirestoreRepo", message, e)
         }
     }
@@ -325,44 +341,48 @@ class FirestoreRepositoryImpl(
             val schools = snapshot.documents.mapNotNull { it.toObject(School::class.java) }
             Result.success(schools)
         } catch (e: FirebaseFirestoreException) {
-            val message = when (e.code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
-                FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
-                else -> "Failed to update status"
-            }
+            val message =
+                when (e.code) {
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
+                    FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
+                    else -> "Failed to update status"
+                }
             Result.failure(Exception(message, e))
         }
 
     override suspend fun findUserAcrossAllSchools(uid: String): Result<Pair<String, UserRole>> {
         return try {
-            val schoolsSnapshot = firestore
-                .collection(FirestoreFields.COLLECTION.SCHOOL)
-                .get()
-                .await()
+            val schoolsSnapshot =
+                firestore
+                    .collection(FirestoreFields.COLLECTION.SCHOOL)
+                    .get()
+                    .await()
 
             for (schoolDoc in schoolsSnapshot.documents) {
                 val schoolId = schoolDoc.id
 
                 // Check teacher collection first
-                val teacherDoc = firestore
-                    .collection(FirestoreFields.COLLECTION.SCHOOL)
-                    .document(schoolId)
-                    .collection("teacher")
-                    .document(uid)
-                    .get()
-                    .await()
+                val teacherDoc =
+                    firestore
+                        .collection(FirestoreFields.COLLECTION.SCHOOL)
+                        .document(schoolId)
+                        .collection("teacher")
+                        .document(uid)
+                        .get()
+                        .await()
                 if (teacherDoc.exists()) {
                     return Result.success(Pair(schoolId, UserRole.TEACHER))
                 }
 
                 // Check student collection
-                val studentDoc = firestore
-                    .collection(FirestoreFields.COLLECTION.SCHOOL)
-                    .document(schoolId)
-                    .collection("student")
-                    .document(uid)
-                    .get()
-                    .await()
+                val studentDoc =
+                    firestore
+                        .collection(FirestoreFields.COLLECTION.SCHOOL)
+                        .document(schoolId)
+                        .collection("student")
+                        .document(uid)
+                        .get()
+                        .await()
                 if (studentDoc.exists()) {
                     return Result.success(Pair(schoolId, UserRole.STUDENT))
                 }
@@ -397,7 +417,6 @@ class FirestoreRepositoryImpl(
         const val CREATED_AT = "createdAt"
         const val SCHOOL_ID = "schoolId"
         const val ROLE = "role"
-
 
         object COLLECTION {
             const val SCHOOL = "schools"

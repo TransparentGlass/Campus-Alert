@@ -4,7 +4,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.aj.campusalert.data.EmergencyContact
 import org.junit.Rule
 import org.junit.Test
 
@@ -13,7 +12,6 @@ import org.junit.Test
  * Tests will fail because SafetyTipsCard has been removed.
  */
 class StudentDashboardTabTest {
-
     @get:Rule
     val composeTestRule = createComposeRule()
 

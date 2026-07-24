@@ -22,7 +22,6 @@ class LoginViewModel(
     private val _schoolSuggestions = MutableStateFlow<List<School>>(emptyList())
     val schoolSuggestions: StateFlow<List<School>> = _schoolSuggestions.asStateFlow()
 
-
     init {
         viewModelScope.launch {
             val rememberMe = repository.getRememberMe()
@@ -151,7 +150,12 @@ class LoginViewModel(
             _uiState.value =
                 if (result.isSuccess) {
                     val session = result.getOrThrow()
-                    LoginUiState.Success(role = session.role, userName = session.name, userEmail = session.email, schoolId = session.schoolId)
+                    LoginUiState.Success(
+                        role = session.role,
+                        userName = session.name,
+                        userEmail = session.email,
+                        schoolId = session.schoolId,
+                    )
                 } else {
                     LoginUiState.Error(
                         authError = result.exceptionOrNull()?.message ?: "Login failed",
@@ -219,7 +223,12 @@ class LoginViewModel(
                 if (result.isSuccess) {
                     val session = result.getOrThrow()
 
-                    LoginUiState.Success(role = session.role, userName = session.name, userEmail = session.email, schoolId = session.schoolId)
+                    LoginUiState.Success(
+                        role = session.role,
+                        userName = session.name,
+                        userEmail = session.email,
+                        schoolId = session.schoolId,
+                    )
                 } else {
                     LoginUiState.Error(
                         authError = result.exceptionOrNull()?.message ?: "Sign up failed",

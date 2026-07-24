@@ -13,8 +13,8 @@ import androidx.compose.ui.unit.dp
 
 @Preview
 @Composable
-fun StudentLockdownAlertPreview(){
-    StudentLockdownAlert("safe", {}, Modifier, submitState = SubmitState.ERROR)
+fun StudentLockdownAlertPreview() {
+    StudentLockdownAlert(null, {}, Modifier, submitState = SubmitState.ERROR)
 }
 
 @Composable
@@ -29,9 +29,10 @@ fun StudentLockdownAlert(
         color = MaterialTheme.colorScheme.error.copy(alpha = 0.95f),
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(32.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -92,12 +93,13 @@ fun StudentLockdownAlert(
             )
 
             if (reportedStatus != null) {
-                val text = when (submitState){
-                    SubmitState.PENDING -> "Submitting..."
-                    SubmitState.ERROR -> "Failed to submit, please try again."
-                    SubmitState.SUCCESS -> "✓ Status reported. Status can be updated at any time."
-                    else -> "Are you safe?"
-                }
+                val text =
+                    when (submitState) {
+                        SubmitState.PENDING -> "Submitting..."
+                        SubmitState.ERROR -> "Failed to submit, please try again."
+                        SubmitState.SUCCESS -> "✓ Status reported. Status can be updated at any time."
+                        else -> "Are you safe?"
+                    }
 
                 Spacer(modifier = Modifier.height(24.dp))
                 Surface(
@@ -111,8 +113,7 @@ fun StudentLockdownAlert(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-
-                }
+            }
         }
     }
 }
@@ -126,13 +127,15 @@ private fun AlertStatusButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (isSelected) color else color.copy(alpha = 0.3f),
-            contentColor = MaterialTheme.colorScheme.onError,
-        ),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = if (isSelected) color else color.copy(alpha = 0.3f),
+                contentColor = MaterialTheme.colorScheme.onError,
+            ),
         shape = MaterialTheme.shapes.large,
     ) {
         Text(

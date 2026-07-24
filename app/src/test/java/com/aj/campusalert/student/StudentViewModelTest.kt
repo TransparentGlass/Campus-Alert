@@ -1,6 +1,8 @@
 package com.aj.campusalert.student
 
 import com.aj.campusalert.firestore.FakeFirestoreRepository
+import io.mockk.every
+import io.mockk.mockkStatic
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -30,6 +32,10 @@ class StudentViewModelTest {
         Dispatchers.setMain(testDispatcher)
         fakeLockdownRepo = FakeLockdownRepository()
         fakeFirestoreRepo = FakeFirestoreRepository()
+
+        mockkStatic(android.util.Log::class)
+        every { android.util.Log.e(any(), any(), any()) } returns 0
+        every { android.util.Log.d(any(), any()) } returns 0
     }
 
     @After
@@ -37,12 +43,95 @@ class StudentViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): StudentViewModel =
+    private fun createViewModel(
+        uid: String = "test-uid",
+        schoolId: String = "SCH-001",
+    ): StudentViewModel =
         StudentViewModel(
             lockdownRepository = fakeLockdownRepo,
             firestoreRepository = fakeFirestoreRepo,
-            schoolId = "SCH-001",
+            uid = uid,
+            schoolId = schoolId,
         )
+
+    // --- Report Status ---
+
+    @Test
+    fun `reportStatus success updates state to SUCCESS and sets status`() =
+        runTest {
+            val vm = createViewModel()
+            fakeFirestoreRepo.updateStudentStatusResult = Result.success(Unit)
+
+            vm.reportStatus("safe")
+
+            // Verify PENDING state immediately (before advanceUntilIdle)
+            assertEquals(SubmitState.PENDING, vm.uiState.value.submitState)
+            assertEquals("safe", vm.uiState.value.reportedStatus)
+
+            advanceUntilIdle()
+
+            // Verify SUCCESS state and repository call
+            assertEquals(SubmitState.SUCCESS, vm.uiState.value.submitState)
+            assertEquals("safe", vm.uiState.value.reportedStatus)
+            assertEquals("test-uid", fakeFirestoreRepo.lastUpdateStudentStatusUid)
+            assertEquals("safe", fakeFirestoreRepo.lastUpdateStudentStatusValue)
+        }
+
+    @Test
+    fun `reportStatus failure reverts status and sets ERROR state`() =
+        runTest {
+            val vm = createViewModel()
+            // 1. Set an initial successful status
+            fakeFirestoreRepo.updateStudentStatusResult = Result.success(Unit)
+            vm.reportStatus("safe")
+            advanceUntilIdle()
+            assertEquals("safe", vm.uiState.value.reportedStatus)
+
+            // 2. Fail a subsequent status update
+            fakeFirestoreRepo.updateStudentStatusResult = Result.failure(Exception("Network error"))
+            vm.reportStatus("need_help")
+
+            assertEquals(SubmitState.PENDING, vm.uiState.value.submitState)
+
+            advanceUntilIdle()
+
+            // 3. Verify state reverted to "safe" and state is ERROR
+            assertEquals(SubmitState.ERROR, vm.uiState.value.submitState)
+            assertEquals("safe", vm.uiState.value.reportedStatus)
+        }
+
+    @Test
+    fun `reportStatus ignores call when already PENDING`() =
+        runTest {
+            val vm = createViewModel()
+            fakeFirestoreRepo.updateStudentStatusResult = Result.success(Unit)
+
+            // Trigger first report
+            vm.reportStatus("safe")
+            assertEquals(SubmitState.PENDING, vm.uiState.value.submitState)
+
+            // Try to trigger second report while first is still in-flight
+            vm.reportStatus("need_help")
+
+            advanceUntilIdle()
+
+            // Should have finished with the first status ("safe") and ignored the second
+            assertEquals("safe", vm.uiState.value.reportedStatus)
+        }
+
+    @Test
+    fun `reportStatus ignores null status or blank IDs`() =
+        runTest {
+            // Test with blank IDs
+            val vm = createViewModel(uid = "", schoolId = "")
+            vm.reportStatus("safe")
+            assertEquals(SubmitState.IDLE, vm.uiState.value.submitState)
+
+            // Test with null status
+            val vm2 = createViewModel()
+            vm2.reportStatus(null)
+            assertEquals(SubmitState.IDLE, vm2.uiState.value.submitState)
+        }
 
     // --- Initial State ---
 
@@ -101,22 +190,16 @@ class StudentViewModelTest {
 
     @Test
     fun `reporting status can be overridden`() {
-        val vm = createViewModel()
+        runTest {
+            val vm = createViewModel()
 
-        vm.reportStatus("safe")
-        vm.reportStatus("need_help")
+            vm.reportStatus("safe")
+            advanceUntilIdle()
 
-        assertEquals("need_help", vm.uiState.value.reportedStatus)
-    }
+            vm.reportStatus("need_help")
 
-    @Test
-    fun `reporting null status clears reported status`() {
-        val vm = createViewModel()
-        vm.reportStatus("safe")
-
-        vm.reportStatus(null)
-
-        assertNull("Reported status should be null after clearing", vm.uiState.value.reportedStatus)
+            assertEquals("need_help", vm.uiState.value.reportedStatus)
+        }
     }
 
     // --- Lockdown State Changes ---
@@ -149,10 +232,13 @@ class StudentViewModelTest {
     @Test
     fun `emergency contacts are loaded on init`() =
         runTest {
-            val expected = listOf(
-                com.aj.campusalert.data.EmergencyContact("Security", "911"),
-                com.aj.campusalert.data.EmergencyContact("Health", "112"),
-            )
+            val expected =
+                listOf(
+                    com.aj.campusalert.data
+                        .EmergencyContact("Security", "911"),
+                    com.aj.campusalert.data
+                        .EmergencyContact("Health", "112"),
+                )
             fakeFirestoreRepo.getEmergencyContactsResult = Result.success(expected)
 
             val vm = createViewModel()
@@ -163,7 +249,11 @@ class StudentViewModelTest {
                 2,
                 vm.uiState.value.emergencyContacts.size,
             )
-            assertEquals("Security", vm.uiState.value.emergencyContacts[0].label)
+            assertEquals(
+                "Security",
+                vm.uiState.value.emergencyContacts[0]
+                    .label,
+            )
         }
 
     @Test
@@ -176,18 +266,21 @@ class StudentViewModelTest {
 
             assertTrue(
                 "Emergency contacts should remain empty on failure",
-                vm.uiState.value.emergencyContacts.isEmpty(),
+                vm.uiState.value.emergencyContacts
+                    .isEmpty(),
             )
         }
 
     @Test
     fun `emergency contacts pass correct schoolId to repository`() =
         runTest {
-            val vm = StudentViewModel(
-                lockdownRepository = fakeLockdownRepo,
-                firestoreRepository = fakeFirestoreRepo,
-                schoolId = "SCH-042",
-            )
+            val vm =
+                StudentViewModel(
+                    lockdownRepository = fakeLockdownRepo,
+                    firestoreRepository = fakeFirestoreRepo,
+                    schoolId = "SCH-042",
+                    uid = "test-uid",
+                )
             advanceUntilIdle()
 
             assertEquals("SCH-042", fakeFirestoreRepo.lastGetEmergencyContactsSchoolId)

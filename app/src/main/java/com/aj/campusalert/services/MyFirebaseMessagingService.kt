@@ -73,7 +73,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         if (ContextCompat.checkSelfPermission(
                 context,
-                Manifest.permission.POST_NOTIFICATIONS
+                Manifest.permission.POST_NOTIFICATIONS,
             ) == PackageManager.PERMISSION_GRANTED
         ) {
             notificationManager.notify(LOCKDOWN_NOTIFICATION_ID, builder.build())

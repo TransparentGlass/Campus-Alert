@@ -37,9 +37,10 @@ fun TeacherProfileScreen(
     val displaySchoolId = userSchoolId.ifBlank { "SCH-001" }
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -67,12 +68,14 @@ fun TeacherProfileScreen(
 
         Button(
             onClick = onLogout,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error,
-            ),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                ),
             shape = MaterialTheme.shapes.medium,
         ) {
             Text(
