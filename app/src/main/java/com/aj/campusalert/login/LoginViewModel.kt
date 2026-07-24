@@ -156,6 +156,7 @@ class LoginViewModel(
                         userEmail = session.email,
                         schoolId = session.schoolId,
                     )
+                    LoginUiState.Success(role = session.role, userName = session.name, userEmail = session.email, schoolId = session.schoolId)
                 } else {
                     LoginUiState.Error(
                         authError = result.exceptionOrNull()?.message ?: "Login failed",
