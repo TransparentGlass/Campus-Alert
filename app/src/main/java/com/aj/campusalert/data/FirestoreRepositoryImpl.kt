@@ -125,9 +125,9 @@ class FirestoreRepositoryImpl(
         } catch (e: FirebaseFirestoreException) {
             val message =
                 when (e.code) {
-                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied updating status"
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Permission denied fetching user role"
                     FirebaseFirestoreException.Code.UNAVAILABLE -> "Network error — check your connection"
-                    else -> "Failed to update status"
+                    else -> "Failed to fetch user role"
                 }
             Result.failure(Exception(message, e)) // e preserved as cause
         }
