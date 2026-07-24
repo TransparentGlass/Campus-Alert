@@ -199,7 +199,7 @@ class FirestoreRepositoryImpl(
 
             @Suppress("UNCHECKED_CAST")
             val contacts =
-                (doc.get("emergencyContacts") as? List<Map<String, String>>)
+                (doc.get(FirestoreFields.COLLECTION.EMERGENCY_CONTACTS) as? List<Map<String, String>>)
                     ?.map { EmergencyContact(it["label"] ?: "", it["number"] ?: "") }
                     ?: emptyList()
 
@@ -421,6 +421,7 @@ class FirestoreRepositoryImpl(
         object COLLECTION {
             const val SCHOOL = "schools"
             const val STATUS_HISTORY = "statusHistory"
+            const val EMERGENCY_CONTACTS = "emergencyContacts"
         }
     }
 
