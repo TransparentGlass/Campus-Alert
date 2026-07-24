@@ -40,7 +40,6 @@ import com.aj.campusalert.ui.theme.CampusAlertTheme
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 
-private const val SCHOOL_ID = "School 123"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -114,6 +113,7 @@ private fun MainScreen(innerPadding: PaddingValues) {
     var userName by remember { mutableStateOf("") }
     var userEmail by remember { mutableStateOf("") }
     var isCheckingSession by remember { mutableStateOf(true) }
+    var schoolId by remember { mutableStateOf("") }
 
     val lockdownState by lockdownVM.isLockdownActive.collectAsState()
     val coroutineScope = rememberCoroutineScope()
@@ -129,6 +129,7 @@ private fun MainScreen(innerPadding: PaddingValues) {
                 currentRole = savedSession.role
                 userName = savedSession.name
                 userEmail = savedSession.email
+                schoolId = savedSession.schoolId
                 isLoggedIn = true
                 isCheckingSession = false
                 return@LaunchedEffect
@@ -159,7 +160,7 @@ private fun MainScreen(innerPadding: PaddingValues) {
                 repo.saveSession(UserSession(uid, m.role, m.schoolId, email, userName))
             } else {
                 // Fallback: try legacy schoolId + role lookups
-                var schoolId = firestoreRepo.getUserSchoolId(uid)
+                schoolId = firestoreRepo.getUserSchoolId(uid)
                     .getOrElse { "" }
                 var role = if (schoolId.isNotBlank()) {
                     firestoreRepo.getUserRole(uid, schoolId).getOrNull()
@@ -177,7 +178,7 @@ private fun MainScreen(innerPadding: PaddingValues) {
                     }
                 }
 
-                if (schoolId.isBlank()) schoolId = SCHOOL_ID
+                if (schoolId.isBlank()) schoolId = "No School Id"
                 if (role == null) role = UserRole.STUDENT
                 currentRole = role
 
@@ -238,7 +239,7 @@ private fun MainScreen(innerPadding: PaddingValues) {
                         userName = ""
                         userEmail = ""
                     },
-                    schoolId = SCHOOL_ID,
+                    schoolId = schoolId,
                     userName = userName,
                     userEmail = userEmail,
                 )
@@ -249,7 +250,7 @@ private fun MainScreen(innerPadding: PaddingValues) {
                         lockdownRepository = LockdownRepositoryImpl(context),
                         firestoreRepository = FirestoreRepositoryImpl(),
                         uid = FirebaseAuth.getInstance().currentUser?.uid ?: "",
-                        schoolId = SCHOOL_ID,
+                        schoolId = schoolId,
                     ),
                 )
                 StudentScreen(
@@ -273,11 +274,12 @@ private fun MainScreen(innerPadding: PaddingValues) {
     } else {
         LoginScreen(
             viewModel = loginVM,
-            onLoginSuccess = { role, name, email ->
+            onLoginSuccess = { role, name, email, loginSchoolId ->
                 currentRole = role
                 userName = name
                 userEmail = email
                 isLoggedIn = true
+                schoolId = loginSchoolId
                 // Save session for persistence across app restarts
                 val currentUser = FirebaseAuth.getInstance().currentUser
                 if (currentUser != null) {
@@ -286,14 +288,14 @@ private fun MainScreen(innerPadding: PaddingValues) {
                             UserSession(
                                 uid = currentUser.uid,
                                 role = role,
-                                schoolId = SCHOOL_ID,
+                                schoolId = schoolId,
                                 email = email,
                                 name = name,
                             )
                         )
                     }
                 }
-            },
+            }
         )
     }
 }
