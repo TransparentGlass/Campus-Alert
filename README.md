@@ -8,6 +8,12 @@ Gunfire is its own alert — the actual value here is **certainty management**: 
 
 Campus Alert delivers verified lockdown / all-clear alerts to students and staff via two co-primary channels — Firebase Cloud Messaging (push) and Semaphore (SMS) — fired simultaneously, not as a fallback chain, since waiting to detect one channel's failure before trying the other costs seconds you don't have in a panic scenario.
 
+## Sample Photos
+
+| Login | Teacher Trigger | Student Dashboard | Student Lockdown | Teacher Lockdown |
+|---|---|---|---|---|
+| ![Login](docs/sample-photos/sign-in.jpg) | ![Teacher Trigger](docs/sample-photos/teacher-trigger.jpg) | ![Student Dashboard](docs/sample-photos/student-dashboard.jpg) | ![Student Lockdown](docs/sample-photos/lockdown.jpg) | ![Teacher Lockdown](docs/sample-photos/teacher-lockdown.jpg) |
+
 ## Status
 
 **Phase 0 (MVP) is functionally complete**, end to end:
