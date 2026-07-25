@@ -60,7 +60,9 @@ object LoginFormValidation {
     }
 
     fun validatePhoneNumber(phoneNumber: String): String? {
+        val phoneRegex = Regex("^(\\+63|0)?9\\d{9}$")
         if (phoneNumber.isBlank()) return "Phone number is required"
+        if (!phoneRegex.matches(phoneNumber)) return "Invalid phone number"
         return null
     }
 }
