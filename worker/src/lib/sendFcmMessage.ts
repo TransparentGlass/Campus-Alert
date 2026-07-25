@@ -5,7 +5,7 @@ export async function sendFcmMessage(
 	FCM_ACCESS_TOKEN: string,
 	FCM_RECIPIENT_TOKEN: string,
 	UID: string,
-	body: FcmMessageBody,
+	body: TriggerRequestBody,
 ) {
 	const timestamp = Math.floor(Date.now() / 1000).toString();
 
@@ -40,7 +40,7 @@ export async function sendFcmMessage(
 	return response.ok;
 }
 
-export interface FcmMessageBody {
-	schoolId: string;
-	type: string;
+export interface TriggerRequestBody {
+	schoolId?: string;
+	type: 'LOCKDOWN' | 'ALL_CLEAR';
 }
