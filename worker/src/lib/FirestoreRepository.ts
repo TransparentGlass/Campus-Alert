@@ -102,7 +102,11 @@ export class FirestoreRepository {
 		);
 
 		if (!response.ok) {
-			console.error('FIRESTORE ERROR: ', response.status, await response.json());
+			console.error(
+				'FIRESTORE ERROR: ',
+				response.status,
+				await response.json(),
+			);
 			return null;
 		}
 		const result = await response.json();
@@ -143,7 +147,9 @@ export class FirestoreRepository {
 			.filter((r) => r?.fields?.fcmToken?.stringValue)
 			.map((r) => r?.fields.fcmToken.stringValue);
 
-		console.log(`[FUNC] getFcmTokensFromUid -- [FUNC] getAllUsers: ${t2 - t1}ms`);
+		console.log(
+			`[FUNC] getFcmTokensFromUid -- [FUNC] getAllUsers: ${t2 - t1}ms`,
+		);
 		// console.log(result)
 		return result;
 	}

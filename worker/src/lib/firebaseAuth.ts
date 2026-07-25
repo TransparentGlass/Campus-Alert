@@ -34,7 +34,7 @@ export async function firebaseAuth(request: Request, env: Env) {
 	const userMapping = await firestoreRepo.getSchoolMapping(uid);
 
 	if (userMapping == null) {
-		console.error(`No user mapping ${userMapping}`)
+		console.error(`No user mapping ${userMapping}`);
 		return new Response('Not authorized', { status: 403 });
 	}
 	const t4 = Date.now();
