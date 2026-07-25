@@ -51,7 +51,7 @@ export default {
 		const t1 = Date.now();
 
 		googleRepo = await getGoogleRepo(env, googleRepo);
-		const GOOGLE_OAUTH_TOKEN = await googleRepo?.getCached_FCMToken();
+		const GOOGLE_OAUTH_TOKEN = await googleRepo.getCached_FCMToken();
 		const t2 = Date.now();
 		//get recipient tokens
 		firestoreRepo = await getFirestoreRepo(env, firestoreRepo);
