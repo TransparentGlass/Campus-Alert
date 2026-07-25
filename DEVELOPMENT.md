@@ -31,10 +31,14 @@ This doc covers local environment setup, tooling quirks, and known pitfalls for 
 2. Authenticate Wrangler: `wrangler login`
 3. Set secrets (never hardcode these in the Worker source):
    ```bash
-   wrangler secret put SEMAPHORE_API_KEY
+   wrangler secret put PRIVATE_API_KEY
    ```
 4. Local dev: `wrangler dev`
 5. Deploy: `wrangler deploy`
+6. Debug: `wrangler tail`
+
+*If the wrangler commands doesn't work, try npx wrangler [command]*
+
 
 **Secrets vs. vars:** anything sensitive (API keys) goes through `wrangler secret put`, which stores it encrypted server-side and is never visible in `wrangler.toml` or the repo. Non-sensitive config (feature flags, environment names) can go in `wrangler.toml` under `[vars]` — but if you're ever unsure whether something counts as sensitive, default to a secret, not a var.
 
@@ -45,14 +49,19 @@ If you're on Windows, PowerShell aliases `curl` to `Invoke-WebRequest`, which us
 - Or use native `Invoke-RestMethod` with single-quoted JSON bodies — avoids PowerShell/bash quoting-dialect mismatches entirely rather than fighting curl's syntax inside PowerShell.
 
 ## Testing the trigger path locally
+### Set up
+- Make sure you point the triggers to test school ids like TestSchool2 or TestSchool3
+- You can create as much accounts you can like as long as you're in the test schools
 
 1. Run the Worker locally via `wrangler dev`.
-2. Change the url in the trigger function to the local url provided by wrangler dev and run the app.
-3. Log in via the app's login screen (real Firebase Auth, not mocked).
-4. Trigger the panic button (hold-to-confirm gesture) — this fires a real OkHttp POST with the JWT attached.
-5. Watch Worker logs live with `wrangler tail` (for a deployed Worker) or the `wrangler dev` console output (for local).
-6. Confirm FCM delivery by checking `MyFirebaseMessagingService.onMessageReceived()` logs via `adb logcat` (see below).
+2. Press `t` in the terminal to run a tunnel. It will provide a temporary url to test out.
+3. Change the url in the trigger function to the local url provided by the tunnel and run the app.
+4. Log in via the app's login screen (real Firebase Auth, not mocked).
+5. Trigger the panic button (hold-to-confirm gesture) — this fires a real OkHttp POST with the JWT attached.
+6. Watch Worker logs live with `wrangler tail` (for a deployed Worker) or the `wrangler dev` console output (for local).
+7. Confirm FCM delivery by checking `MyFirebaseMessagingService.onMessageReceived()` logs via `adb logcat` (see below).
 
+*If you can't use logcat or adb (similar to mine), you can use breakpoints using debug and reading it through the search function*
 ## Logs
 
 **Terminal `adb logcat` is the primary log viewer for this project**, not the Android Studio Logcat panel — the panel has a recurring `LogcatFilterParser` ANR bug that makes it unreliable for active debugging.
@@ -76,6 +85,7 @@ gh pr diff <number>
 
 - Firebase Dynamic Links shut down August 25, 2025 — not relevant to this project, since login uses `signInWithEmailAndPassword` directly, not Email Link auth (the only Auth feature that depended on Dynamic Links).
 - Cloud Functions requires Blaze billing; this is why the backend lives on Cloudflare Workers instead. Firestore and FCM both work fine on the free Spark plan.
+- Semaphore Requires money to send messages out, so that's still on hold until I get sponsorships.
 
 ## Secret scanning before you push
 
@@ -88,3 +98,6 @@ or
 trufflehog git file://. --only-verified
 ```
 Note `--only-verified` filters to secrets TruffleHog could confirm are live — for a more thorough (higher false-positive) pass, also run without that flag. High-entropy hits that turn out to be hashes/checksums (e.g. a `computedHash` field) are common false positives — check the field name and length before treating a flagged string as a real secret.
+
+## Community
+We also have a place we can organize our issues in `linear.app`. You can download it on your desktop, ask questions, manage issues and such. Just let me know your email and i'll add you to the workspace. We can potentially create a discord server in the future if needed.
