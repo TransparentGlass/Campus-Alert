@@ -75,4 +75,5 @@ dependencies {
     // Test dependencies
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test:rules:1.6.1")
+    testImplementation("io.mockk:mockk:1.13.8")
 }

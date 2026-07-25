@@ -9,14 +9,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Scaffold
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,7 +39,6 @@ import com.aj.campusalert.teacher.TeacherScreen
 import com.aj.campusalert.ui.theme.CampusAlertTheme
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
-
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -160,13 +159,16 @@ private fun MainScreen(innerPadding: PaddingValues) {
                 repo.saveSession(UserSession(uid, m.role, m.schoolId, email, userName))
             } else {
                 // Fallback: try legacy schoolId + role lookups
-                schoolId = firestoreRepo.getUserSchoolId(uid)
-                    .getOrElse { "" }
-                var role = if (schoolId.isNotBlank()) {
-                    firestoreRepo.getUserRole(uid, schoolId).getOrNull()
-                } else {
-                    null
-                }
+                schoolId =
+                    firestoreRepo
+                        .getUserSchoolId(uid)
+                        .getOrElse { "" }
+                var role =
+                    if (schoolId.isNotBlank()) {
+                        firestoreRepo.getUserRole(uid, schoolId).getOrNull()
+                    } else {
+                        null
+                    }
 
                 // Final fallback: search across all schools
                 if (schoolId.isBlank() || role == null) {
@@ -245,14 +247,16 @@ private fun MainScreen(innerPadding: PaddingValues) {
                 )
             }
             UserRole.STUDENT -> {
-                val studentVM: StudentViewModel = viewModel(
-                    factory = StudentViewModelFactory(
-                        lockdownRepository = LockdownRepositoryImpl(context),
-                        firestoreRepository = FirestoreRepositoryImpl(),
-                        uid = FirebaseAuth.getInstance().currentUser?.uid ?: "",
-                        schoolId = schoolId,
-                    ),
-                )
+                val studentVM: StudentViewModel =
+                    viewModel(
+                        factory =
+                            StudentViewModelFactory(
+                                lockdownRepository = LockdownRepositoryImpl(context),
+                                firestoreRepository = FirestoreRepositoryImpl(),
+                                uid = FirebaseAuth.getInstance().currentUser?.uid ?: "",
+                                schoolId = schoolId,
+                            ),
+                    )
                 StudentScreen(
                     lockdownState = lockdownState,
                     innerPadding = innerPadding,
@@ -291,11 +295,11 @@ private fun MainScreen(innerPadding: PaddingValues) {
                                 schoolId = schoolId,
                                 email = email,
                                 name = name,
-                            )
+                            ),
                         )
                     }
                 }
-            }
+            },
         )
     }
 }

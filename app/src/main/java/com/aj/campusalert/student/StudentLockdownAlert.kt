@@ -8,22 +8,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+
+@Preview
+@Composable
+fun StudentLockdownAlertPreview() {
+    StudentLockdownAlert(null, {}, Modifier, submitState = SubmitState.ERROR)
+}
 
 @Composable
 fun StudentLockdownAlert(
     reportedStatus: String?,
     onReportStatus: (String) -> Unit,
     modifier: Modifier = Modifier,
+    submitState: SubmitState,
 ) {
     Surface(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.error.copy(alpha = 0.95f),
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(32.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -84,13 +93,21 @@ fun StudentLockdownAlert(
             )
 
             if (reportedStatus != null) {
+                val text =
+                    when (submitState) {
+                        SubmitState.PENDING -> "Submitting..."
+                        SubmitState.ERROR -> "Failed to submit, please try again."
+                        SubmitState.SUCCESS -> "✓ Status reported. Status can be updated at any time."
+                        else -> "Are you safe?"
+                    }
+
                 Spacer(modifier = Modifier.height(24.dp))
                 Surface(
                     color = MaterialTheme.colorScheme.onError.copy(alpha = 0.15f),
                     shape = MaterialTheme.shapes.medium,
                 ) {
                     Text(
-                        text = "✓ Status reported. You can update it below.",
+                        text = text,
                         modifier = Modifier.padding(16.dp),
                         color = MaterialTheme.colorScheme.onError,
                         style = MaterialTheme.typography.bodyMedium,
@@ -110,13 +127,15 @@ private fun AlertStatusButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (isSelected) color else color.copy(alpha = 0.3f),
-            contentColor = MaterialTheme.colorScheme.onError,
-        ),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = if (isSelected) color else color.copy(alpha = 0.3f),
+                contentColor = MaterialTheme.colorScheme.onError,
+            ),
         shape = MaterialTheme.shapes.large,
     ) {
         Text(

@@ -10,7 +10,6 @@ import org.junit.Test
  * Tests for FirestoreRepository.getUserRole().
  */
 class FirestoreRepositoryRoleTest {
-
     @Test
     fun `getUserRole returns STUDENT when user is found in student collection`() =
         runTest {

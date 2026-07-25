@@ -10,11 +10,10 @@ import org.junit.Test
  *
  * These tests validate constants, data classes, and object structures
  * used by the TeacherScreen and TeacherProfileScreen composables.
- * 
+ *
  * Note: Compose UI rendering tests are in androidTest.
  */
 class TeacherScreenUnitTest {
-
     // --- TeacherScreen Existence ---
 
     @Test

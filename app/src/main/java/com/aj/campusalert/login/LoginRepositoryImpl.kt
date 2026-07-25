@@ -45,11 +45,12 @@ class LoginRepositoryImpl(
             if (schoolId.isBlank() || role == null) {
                 // Mapping failed — fallback: try getUserSchoolId and getUserRole
                 schoolId = firestore.getUserSchoolId(uid).getOrElse { "" }
-                val fallbackRole = if (schoolId.isNotBlank()) {
-                    firestore.getUserRole(uid, schoolId).getOrNull()
-                } else {
-                    null
-                }
+                val fallbackRole =
+                    if (schoolId.isNotBlank()) {
+                        firestore.getUserRole(uid, schoolId).getOrNull()
+                    } else {
+                        null
+                    }
                 role = fallbackRole
             }
 
@@ -68,14 +69,17 @@ class LoginRepositoryImpl(
             if (role == null) role = UserRole.STUDENT
 
             // Fetch real display name from Firestore
-            val displayName = firestore.getUserDisplayName(uid, schoolId, role)
-                .getOrElse { email.substringBefore("@").replaceFirstChar { it.uppercase() } }
+            val displayName =
+                firestore
+                    .getUserDisplayName(uid, schoolId, role)
+                    .getOrElse { email.substringBefore("@").replaceFirstChar { it.uppercase() } }
 
             val fcmToken = firestore.getFcmToken().getOrNull()
-            val user: UserProfile = when (role) {
-                UserRole.TEACHER -> UserProfile.Teacher(name = displayName, schoolID = schoolId, uid = uid)
-                UserRole.STUDENT -> UserProfile.Student(name = displayName, schoolID = schoolId)
-            }
+            val user: UserProfile =
+                when (role) {
+                    UserRole.TEACHER -> UserProfile.Teacher(name = displayName, schoolID = schoolId, uid = uid)
+                    UserRole.STUDENT -> UserProfile.Student(name = displayName, schoolID = schoolId)
+                }
 
             firestore.updateFcmToken(user, uid, fcmToken)
             Result.success(UserSession(uid = uid, role = role, schoolId = schoolId, email = email, name = displayName))
@@ -158,11 +162,12 @@ class LoginRepositoryImpl(
         val uid = prefs[uidKey] ?: return null
         val roleStr = prefs[roleKey] ?: return null
         val schoolId = prefs[schoolIdKey] ?: return null
-        val role = try {
-            UserRole.valueOf(roleStr)
-        } catch (e: IllegalArgumentException) {
-            return null
-        }
+        val role =
+            try {
+                UserRole.valueOf(roleStr)
+            } catch (e: IllegalArgumentException) {
+                return null
+            }
         return UserSession(
             uid = uid,
             role = role,

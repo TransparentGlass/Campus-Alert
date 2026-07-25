@@ -9,7 +9,6 @@ import org.junit.Test
  * These will fail because PhoneDialer doesn't exist yet.
  */
 class PhoneDialerTest {
-
     @Test
     fun `formatPhoneUri formats number with tel scheme`() {
         val uri = PhoneDialer.formatPhoneUri("+63-912-345-6789")
