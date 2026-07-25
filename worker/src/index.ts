@@ -6,7 +6,8 @@ import {
 	getFirestoreRepo,
 } from './lib/FirestoreRepository';
 import { getGoogleRepo, GoogleRepository } from './lib/GoogleRepository';
-import { FcmMessageBody, sendFcmMessage } from './lib/sendFcmMessage';
+import { sendFcmMessage } from './lib/sendFcmMessage';
+import { isFromSchool, isTriggerRequestBody } from './lib/validation';
 
 let googleRepo: GoogleRepository | null = null;
 let firestoreRepo: FirestoreRepository | null = null;
@@ -26,9 +27,12 @@ export default {
 		if (authResult instanceof Response) {
 			return authResult;
 		}
-		
-		const body = (await request.json()) as FcmMessageBody;
-		
+
+		const body = (await request.json()) as unknown;
+		if (!isTriggerRequestBody(body)) {
+			return new Response('Invalid request body', { status: 400 });
+		}
+
 		const verifiedUid = authResult.uid;
 
 		/**
@@ -38,22 +42,32 @@ export default {
 		//TODO: Refactor to one class
 		const schoolID = authResult.schoolId;
 		const role = authResult.role;
+
+		if (!isFromSchool(body.schoolId, schoolID))
+			return new Response('Inconsistent school ID', { status: 400 });
 		if (schoolID !== body.schoolId) {
-			console.error(`School Id inconsistent ${schoolID} != ${body.schoolId}`)
+			console.error(`School Id inconsistent ${schoolID} != ${body.schoolId}`);
 			return new Response('Inconsistent school ID', { status: 400 });
 		}
-		if (role !== firestoreFields.ROLES.TEACHER){
-			console.error(`${role} !== ${firestoreFields.ROLES.TEACHER} Role cannot trigger lockdown`)
+		if (role !== firestoreFields.ROLES.TEACHER) {
+			console.error(
+				`${role} !== ${firestoreFields.ROLES.TEACHER} Role cannot trigger lockdown`,
+			);
 			return new Response(`${role} Role cannot trigger lockdown`, {
 				status: 403,
 			});
 		}
 		const t1 = Date.now();
 
+		/**
+		 * ------- Sending to recipients --------
+		 */
+
 		googleRepo = await getGoogleRepo(env, googleRepo);
 		const GOOGLE_OAUTH_TOKEN = await googleRepo.getCached_FCMToken();
 		const t2 = Date.now();
-		//get recipient tokens
+
+		/* get recipient tokens */
 		firestoreRepo = await getFirestoreRepo(env, firestoreRepo);
 		const recipients = await firestoreRepo?.getAllFcmTokens(schoolID);
 		const t3 = Date.now();
@@ -76,7 +90,6 @@ export default {
 			),
 		);
 		const t4 = Date.now();
-		// console.log("Send results:", JSON.stringify(results));
 
 		console.log(
 			`[TOTAL] auth: ${t1 - t0}ms | token: ${t2 - t1}ms | Recipients Lookup: ${t3 - t2}ms | Send FCM ${t4 - t3}`,
