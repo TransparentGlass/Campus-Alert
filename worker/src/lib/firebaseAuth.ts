@@ -24,6 +24,8 @@ export async function firebaseAuth(request: Request, env: Env) {
 	let verifiedToken;
 	try {
 		verifiedToken = await auth.verifyIdToken(idToken);
+
+		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	} catch (e) {
 		return new Response('Invalid or expired token', { status: 401 });
 	}

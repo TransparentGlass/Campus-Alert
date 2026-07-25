@@ -6,7 +6,11 @@ import {
 } from './lib/FirestoreRepository';
 import { getGoogleRepo, GoogleRepository } from './lib/GoogleRepository';
 import { sendFcmMessage } from './lib/sendFcmMessage';
-import { canTrigger, isFromSchool, isTriggerRequestBody } from './lib/validation';
+import {
+	canTrigger,
+	isFromSchool,
+	isTriggerRequestBody,
+} from './lib/validation';
 
 let googleRepo: GoogleRepository | null = null;
 let firestoreRepo: FirestoreRepository | null = null;
@@ -15,6 +19,8 @@ export default {
 	async fetch(
 		request: Request,
 		env: Env,
+
+		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		_ctx: ExecutionContext,
 	): Promise<Response> {
 		const t0 = Date.now();
@@ -27,9 +33,9 @@ export default {
 			return authResult;
 		}
 
-		const body = await request.json() as unknown;
+		const body = (await request.json()) as unknown;
 		if (!isTriggerRequestBody(body)) {
-			return new Response("Invalid request body", { status: 400 })
+			return new Response('Invalid request body', { status: 400 });
 		}
 
 		/**
@@ -61,7 +67,6 @@ export default {
 		const GOOGLE_OAUTH_TOKEN = await googleRepo.getCached_FCMToken();
 		const t2 = Date.now();
 
-
 		/* get recipient tokens */
 		const recipients = await firestoreRepo?.getAllFcmTokens(schoolID);
 		const t3 = Date.now();
@@ -75,12 +80,12 @@ export default {
 				recipient == null
 					? Promise.resolve(false)
 					: sendFcmMessage(
-						env,
-						GOOGLE_OAUTH_TOKEN,
-						recipient,
-						verifiedUid,
-						body,
-					),
+							env,
+							GOOGLE_OAUTH_TOKEN,
+							recipient,
+							verifiedUid,
+							body,
+						),
 			),
 		);
 		const t4 = Date.now();
@@ -106,5 +111,4 @@ export default {
 
 		return new Response('Alert received', { status: 200 });
 	},
-
 };
