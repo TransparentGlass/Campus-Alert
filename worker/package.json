@@ -1,0 +1,31 @@
+{
+	"name": "campus-alert-worker",
+	"version": "0.0.0",
+	"private": true,
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"format": "prettier --write .",
+		"dev": "wrangler dev",
+		"start": "wrangler dev",
+		"test": "vitest",
+		"lint": "eslint . --ext .ts",
+		"lint:fix": "eslint . --ext .ts --fix"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-pool-workers": "^0.12.4",
+		"@cloudflare/workers-types": "^4.20260702.1",
+		"eslint": "^9.39.5",
+		"eslint-config-prettier": "^10.1.8",
+		"eslint-plugin-prettier": "^5.5.6",
+		"jiti": "^2.7.0",
+		"prettier": "^3.9.5",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.64.0",
+		"vitest": "~3.2.0",
+		"wrangler": "^4.106.0"
+	},
+	"dependencies": {
+		"firebase-auth-cloudflare-workers": "^2.0.6",
+		"jose": "^6.2.3"
+	}
+}
