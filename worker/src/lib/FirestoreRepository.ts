@@ -78,7 +78,7 @@ export class FirestoreRepository {
 		});
 
 		if (!response.ok) {
-			console.log(
+			console.error(
 				'FIRESTORE QUERY ERROR: ',
 				response.status,
 				await response.json(),
@@ -102,7 +102,7 @@ export class FirestoreRepository {
 		);
 
 		if (!response.ok) {
-			console.log('FIRESTORE ERROR: ', response.status, await response.json());
+			console.error('FIRESTORE ERROR: ', response.status, await response.json());
 			return null;
 		}
 		const result = await response.json();
@@ -127,7 +127,7 @@ export class FirestoreRepository {
 
 		const doc = (await response.json()) as FirestoreDocument;
 		const t1 = Date.now();
-		console.log(`getSchoolId: ${t1 - t0}ms`);
+		console.log(`[FUNC] getSchoolId: ${t1 - t0}ms`);
 		return doc?.fields?.schoolID?.stringValue ?? null;
 	}
 
@@ -135,7 +135,7 @@ export class FirestoreRepository {
 		const t1 = Date.now();
 		const document = await this.getAllUsersFromSchoolID(SCHOOL_ID);
 		if (document == null || document.length === 0) {
-			console.log('Document failed to fetch');
+			console.error('Document failed to fetch');
 			return null;
 		}
 		const t2 = Date.now();
@@ -143,7 +143,7 @@ export class FirestoreRepository {
 			.filter((r) => r?.fields?.fcmToken?.stringValue)
 			.map((r) => r?.fields.fcmToken.stringValue);
 
-		console.log(`Get fcm tokens from uid -- getAllUsers: ${t2 - t1}ms`);
+		console.log(`[FUNC] getFcmTokensFromUid -- [FUNC] getAllUsers: ${t2 - t1}ms`);
 		// console.log(result)
 		return result;
 	}
@@ -158,7 +158,7 @@ export class FirestoreRepository {
 		const doc = (await response.json()) as FirestoreDocument;
 		return {
 			schoolId: doc?.fields?.schoolId?.stringValue ?? null,
-			role: doc?.fields?.role?.stringValue ?? null,
+			role: doc?.fields?.role?.stringValue?.toLowerCase() ?? null,
 			createdAt: doc?.fields?.createdAt?.stringValue ?? null,
 		};
 	}

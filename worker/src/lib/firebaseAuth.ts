@@ -34,15 +34,16 @@ export async function firebaseAuth(request: Request, env: Env) {
 	const userMapping = await firestoreRepo.getSchoolMapping(uid);
 
 	if (userMapping == null) {
+		console.error(`No user mapping ${userMapping}`)
 		return new Response('Not authorized', { status: 403 });
 	}
 	const t4 = Date.now();
 	console.log(
-		`FirestoreRepo init: ${t2 - t1}ms | Verify token: ${t3 - t2}ms | Get user mapping: ${t4 - t3}ms`,
+		`[FUNC] FirestoreRepo init: ${t2 - t1}ms | Verify token: ${t3 - t2}ms | Get user mapping: ${t4 - t3}ms`,
 	);
-	console.log(`UID AUTHORIZED: ${uid} | SCHOOL ID: ${userMapping.schoolID}`);
+	console.log(`UID AUTHORIZED: ${uid} | SCHOOL ID: ${userMapping.schoolId}`);
 
-	return { uid, schoolID: userMapping.schoolID, role: userMapping.role };
+	return { uid, schoolId: userMapping.schoolId, role: userMapping.role };
 }
 
 //Bug: Spammable lock

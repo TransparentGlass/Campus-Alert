@@ -36,20 +36,19 @@ export default {
 		 */
 
 		//TODO: Refactor to one class
-		const schoolID = authResult.schoolID;
+		const schoolID = authResult.schoolId;
 		const role = authResult.role;
 		if (schoolID !== body.schoolId) {
+			console.error(`School Id inconsistent ${schoolID} != ${body.schoolId}`)
 			return new Response('Inconsistent school ID', { status: 400 });
 		}
-		if (role !== firestoreFields.ROLES.TEACHER)
+		if (role !== firestoreFields.ROLES.TEACHER){
+			console.error(`${role} !== ${firestoreFields.ROLES.TEACHER} Role cannot trigger lockdown`)
 			return new Response(`${role} Role cannot trigger lockdown`, {
 				status: 403,
 			});
-
-		console.log(`SCHOOL ID: ${schoolID}`);
+		}
 		const t1 = Date.now();
-
-		console.log('Received trigger from', verifiedUid, ':', body);
 
 		googleRepo = await getGoogleRepo(env, googleRepo);
 		const GOOGLE_OAUTH_TOKEN = await googleRepo?.getCached_FCMToken();
@@ -80,7 +79,7 @@ export default {
 		// console.log("Send results:", JSON.stringify(results));
 
 		console.log(
-			`auth: ${t1 - t0}ms | token: ${t2 - t1}ms | Recipients Lookup: ${t3 - t2}ms | Send FCM ${t4 - t3}`,
+			`[TOTAL] auth: ${t1 - t0}ms | token: ${t2 - t1}ms | Recipients Lookup: ${t3 - t2}ms | Send FCM ${t4 - t3}`,
 		);
 
 		const failures = results.filter(
