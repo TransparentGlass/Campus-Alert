@@ -37,8 +37,13 @@ export async function getGoogleAccessToken(env: Env, scope: string) {
 		}),
 	});
 
-	const data = (await response.json()) as GoogleAccessToken;
-	return data?.access_token;
+	
+	const data = (await response.json()) as Partial<GoogleAccessToken>;
+ 	if (!response.ok || typeof data.access_token !== 'string') {
+ 		throw new Error(`Failed to get Google access token: ${response.status}`);
+ 	}
+ 	
+	return data.access_token;
 }
 
 export class GoogleRepository {
